@@ -19,6 +19,11 @@
       <Style Selector="Button">
 		  <Setter Property="FontSize" Value="14"/>
       </Style>
+      <Style Selector="Button.controlcolored">
+        <Setter Property="Background" Value="{DynamicResource AccentColor}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextColorOverAccent}" />
+      </Style>
     </Application.Styles>
   <Application.Resources>
     <ResourceDictionary>

@@ -143,7 +143,7 @@
             <MenuItem Header="{x:Static resx:Resources.CONTROLS_OPEN_FILE}" Click="MenuItem_Click"/>
             <MenuItem Header="{x:Static resx:Resources.CONTROLS_OPEN_STREAM}" Click="MenuItem_Click_1"/>
         </MenuItem>
-        <MenuItem Header="{x:Static resx:Resources.CONTROLS_TAGEDITOR}"/>
+        <MenuItem Header="{x:Static resx:Resources.CONTROLS_TAGEDITOR}" Command="{Binding OpenTagEditor}"/>
     </ContextMenu>
   </Window.Resources>
   <Window.KeyBindings>

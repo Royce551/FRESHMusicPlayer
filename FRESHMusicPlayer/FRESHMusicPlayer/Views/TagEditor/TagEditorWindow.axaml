@@ -1,0 +1,82 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resx="using:FRESHMusicPlayer.Properties"
+        xmlns:vm="using:FRESHMusicPlayer.ViewModels.TagEditor"
+        x:Class="FRESHMusicPlayer.Views.TagEditor.TagEditorWindow"
+        x:DataType="vm:TagEditorViewModel"
+        Title="FRESHMusicPlayer Tag Editor"
+        Width="800" Height="600"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackgroundColor}">
+	<NativeMenu.Menu>
+        <NativeMenu>
+            <NativeMenuItem Header="_File">
+                <NativeMenu>
+					<NativeMenuItem Header="_Open..."/>
+                    <NativeMenuItem Header="_Save"/>
+                    <NativeMenuItemSeparator/>
+                    <NativeMenuItem Header="_Close"/>
+                </NativeMenu>
+            </NativeMenuItem>
+        </NativeMenu>
+    </NativeMenu.Menu>
+   
+
+    <DockPanel>
+	    <NativeMenuBar DockPanel.Dock="Top" Background="{DynamicResource ForegroundColor}"/>	
+        <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Background="{DynamicResource ForegroundColor}">
+			<Button DockPanel.Dock="Right" Classes="controlcolored" Content="Save" Margin="10,5"/>
+        </DockPanel>
+        <ScrollViewer>
+		    <StackPanel Grid.IsSharedSizeScope="True" Margin="10">
+			    <TextBlock Text="Track Info" FontSize="16" FontWeight="Bold"/>
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                    <Grid.ColumnDefinitions>
+					    <ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Artist" Grid.Row="0" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Title" Grid.Row="1" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Album" Grid.Row="2" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Genre" Grid.Row="3" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Year" Grid.Row="4" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="4" Grid.Column="1" Margin="10,5,0,0"/>
+                </Grid>
+
+                <TextBlock Text="Album Info" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+                    <Grid.ColumnDefinitions>
+					    <ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Album Artist" Grid.Row="0" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Composer" Grid.Row="1" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Track Number" Grid.Row="2" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Disc Number" Grid.Row="3" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Track Total" Grid.Row="2" Grid.Column="2" Margin="50,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Disc Total" Grid.Row="3" Grid.Column="2" Margin="50,5,0,0" VerticalAlignment="Center"/>
+
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="10,5,0,0" Grid.ColumnSpan="3"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="10,5,0,0" Grid.ColumnSpan="3"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="2" Grid.Column="3" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="3" Grid.Column="3" Margin="10,5,0,0"/>
+                </Grid>
+
+                <TextBlock Text="Cover Art" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
+
+                <TextBlock Text="Lyrics" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
+            </StackPanel>	
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -15,6 +15,8 @@ using FRESHMusicPlayer.Handlers.PlaybackIntegrations;
 using FRESHMusicPlayer.Utilities;
 using FRESHMusicPlayer.Utilities.ColorQuantization;
 using FRESHMusicPlayer.Views;
+using FRESHMusicPlayer.Views.TagEditor;
+using FRESHMusicPlayer.ViewModels.TagEditor;
 using LiteDB;
 using NReplayGain;
 using SIADL.Avalonia;
@@ -1058,6 +1060,19 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     public async void OpenNotificationsCommand() => await OpenSidePaneAsync("FRESHMusicPlayer.Notifications", 300);
 
     public async void OpenSearchCommand() => await OpenSidePaneAsync("FRESHMusicPlayer.Search", 300);
+
+    public async Task OpenTagEditor()
+    {
+        var window = new TagEditorWindow
+        {
+            DataContext = new TagEditorViewModel(Player.FileLoaded ? Player.FilePath : null)
+            {
+                MainView = this
+            }
+        };
+
+        await window.ShowDialog(MainWindow);
+    }
 
     public async Task OpenPlaylistManagement()
     {
