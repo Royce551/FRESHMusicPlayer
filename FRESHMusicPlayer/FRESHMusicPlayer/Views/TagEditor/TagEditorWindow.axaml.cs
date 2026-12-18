@@ -29,16 +29,14 @@ public partial class TagEditorWindow : Window
     {
         ViewModel.MainView.Player.SongChanged -= Player_SongChanged;
         ViewModel.SavePending = false;
+        ViewModel.SelectedCoverArt = null;
     }
 
     private void Player_SongChanged(object? sender, EventArgs e)
     {
         Dispatcher.UIThread.Post(async () =>
         {
-            if (!ViewModel.SavePending)
-            {
-                return;
-            }
+            if (!ViewModel.SavePending) return;
 
             try
             {
@@ -63,7 +61,7 @@ public partial class TagEditorWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open Audio File"
+            Title = Properties.Resources.TAGEDITOR_OPEN_AUDIO_FILE
         });
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } filePath)
         {
@@ -74,6 +72,24 @@ public partial class TagEditorWindow : Window
     private void Close_Click(object? sender, EventArgs e)
     {
         Close();
+    }
+
+    private async void ImportCoverArt_Click(object? sender, RoutedEventArgs e)
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            FileTypeFilter =
+            [
+                new FilePickerFileType(Properties.Resources.FILEFILTER_IMAGEFILES) { Patterns = ["*.png", "*.jpg"] },
+                new FilePickerFileType(Properties.Resources.FILEFILTER_OTHER) { Patterns = ["*"] }
+            ]
+        });
+        if (files.Count == 0) return;
+
+        await using var image = await files[0].OpenReadAsync();
+        using var imageData = new MemoryStream();
+        await image.CopyToAsync(imageData);
+        ViewModel.ImportCoverArt(imageData.ToArray());
     }
 
     private async void Save_Click(object? sender, RoutedEventArgs e)
@@ -89,15 +105,9 @@ public partial class TagEditorWindow : Window
     private async void Window_Closing(object? sender, WindowClosingEventArgs e)
     {
         if (allowClose || e.CloseReason is WindowCloseReason.OwnerWindowClosing
-            or WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown)
-        {
-            return;
-        }
+            or WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown) return;
 
-        if (!ViewModel.UnsavedChanges)
-        {
-            return;
-        }
+        if (!ViewModel.UnsavedChanges) return;
 
         e.Cancel = true;
         if (ViewModel.SavePending)
@@ -107,13 +117,11 @@ public partial class TagEditorWindow : Window
         }
 
         var fileName = Path.GetFileName(ViewModel.FilePath);
-        var dialog = new MessageDialog($"Save changes to \"{fileName}\"?",
+        var dialog = new MessageDialog(string.Format(Properties.Resources.TAGEDITOR_SAVECHANGES, fileName),
             showYes: true, showNo: true, showCancel: true, defaultButton: DefaultButton.Yes);
+
         await dialog.ShowDialog(this);
-        if (!dialog.Yes && !dialog.No)
-        {
-            return;
-        }
+        if (dialog.Cancel) return;
 
         if (dialog.Yes)
         {
@@ -123,10 +131,7 @@ public partial class TagEditorWindow : Window
                 Hide();
                 return;
             }
-            if (ViewModel.UnsavedChanges)
-            {
-                return;
-            }
+            if (ViewModel.UnsavedChanges) return;
         }
 
         allowClose = true;

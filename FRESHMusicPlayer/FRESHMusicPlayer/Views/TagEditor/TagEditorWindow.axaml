@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resx="using:FRESHMusicPlayer.Properties"
         xmlns:vm="using:FRESHMusicPlayer.ViewModels.TagEditor"
         x:Class="FRESHMusicPlayer.Views.TagEditor.TagEditorWindow"
         x:DataType="vm:TagEditorViewModel"
@@ -10,12 +11,12 @@
         Background="{DynamicResource BackgroundColor}">
 	<NativeMenu.Menu>
         <NativeMenu>
-            <NativeMenuItem Header="_File">
+            <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_FILE}">
                 <NativeMenu>
-                    <NativeMenuItem Header="_Open..." Click="OpenFile_Click" IsEnabled="{Binding CanOpen}"/>
-                    <NativeMenuItem Header="_Save" Click="SaveMenu_Click" IsEnabled="{Binding CanSave}"/>
+                    <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_OPEN}" Click="OpenFile_Click" IsEnabled="{Binding CanOpen}"/>
+                    <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_SAVE}" Click="SaveMenu_Click" IsEnabled="{Binding CanSave}"/>
                     <NativeMenuItemSeparator/>
-                    <NativeMenuItem Header="_Close" Click="Close_Click"/>
+                    <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_CLOSE}" Click="Close_Click"/>
                 </NativeMenu>
             </NativeMenuItem>
         </NativeMenu>
@@ -25,24 +26,24 @@
     <DockPanel>
 	    <NativeMenuBar DockPanel.Dock="Top" Background="{DynamicResource ForegroundColor}"/>	
         <DockPanel DockPanel.Dock="Bottom" Background="{DynamicResource ForegroundColor}">
-            <Button DockPanel.Dock="Right" Classes="controlcolored" Content="Save" Click="Save_Click"
+            <Button DockPanel.Dock="Right" Classes="controlcolored" Content="{x:Static resx:Resources.TAGEDITOR_SAVE}" Click="Save_Click"
                     IsEnabled="{Binding CanSave}" Margin="10,5"/>
             <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="10,5"/>
         </DockPanel>
         <ScrollViewer>
 		    <StackPanel Grid.IsSharedSizeScope="True" Margin="10" IsEnabled="{Binding CanEditTags}">
-			    <TextBlock Text="Track Info" FontSize="16" FontWeight="Bold"/>
+			    <TextBlock Text="{x:Static resx:Resources.TRACKINFO_TRACKINFO}" FontSize="16" FontWeight="Bold"/>
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                     <Grid.ColumnDefinitions>
 					    <ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="Artist" Grid.Row="0" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Title" Grid.Row="1" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Album" Grid.Row="2" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Genre" Grid.Row="3" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Year" Grid.Row="4" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TAGEDITOR_ARTIST}" Grid.Row="0" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TAGEDITOR_TITLE}" Grid.Row="1" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TRACKINFO_ALBUM}" Grid.Row="2" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TRACKINFO_GENRE}" Grid.Row="3" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TRACKINFO_YEAR}" Grid.Row="4" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
 
                     <TextBox Grid.Row="0" Text="{Binding Artist}" FontSize="14" Grid.Column="1" Margin="10,5,0,0"/>
                     <TextBox Grid.Row="1" Text="{Binding Title}" FontSize="14" Grid.Column="1" Margin="10,5,0,0"/>
@@ -51,7 +52,7 @@
                     <TextBox Grid.Row="4" Text="{Binding Year}" FontSize="14" Grid.Column="1" Margin="10,5,0,0"/>
                 </Grid>
 
-                <TextBlock Text="Album Info" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Text="{x:Static resx:Resources.TRACKINFO_ALBUMINFO}" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto">
                     <Grid.ColumnDefinitions>
 					    <ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
@@ -60,12 +61,12 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="Album Artist" Grid.Row="0" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Composer" Grid.Row="1" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Track Number" Grid.Row="2" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Disc Number" Grid.Row="3" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Track Total" Grid.Row="2" Grid.Column="2" Margin="50,5,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Disc Total" Grid.Row="3" Grid.Column="2" Margin="50,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TAGEDITOR_ALBUMARTIST}" Grid.Row="0" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TAGEDITOR_COMPOSER}" Grid.Row="1" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TRACKINFO_TRACK}" Grid.Row="2" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TRACKINFO_DISC}" Grid.Row="3" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TAGEDITOR_TRACKTOTAL}" Grid.Row="2" Grid.Column="2" Margin="50,5,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static resx:Resources.TAGEDITOR_DISCTOTAL}" Grid.Row="3" Grid.Column="2" Margin="50,5,0,0" VerticalAlignment="Center"/>
 
                     <TextBox Grid.Row="0" Text="{Binding AlbumArtist}" FontSize="14" Grid.Column="1" Margin="10,5,0,0" Grid.ColumnSpan="3"/>
                     <TextBox Grid.Row="1" Text="{Binding Composer}" FontSize="14" Grid.Column="1" Margin="10,5,0,0" Grid.ColumnSpan="3"/>
@@ -75,9 +76,32 @@
                     <TextBox Grid.Row="3" Text="{Binding DiscTotal}" FontSize="14" Grid.Column="3" Margin="10,5,0,0"/>
                 </Grid>
 
-                <TextBlock Text="Cover Art" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Text="{x:Static resx:Resources.TAGEDITOR_COVERART}" Margin="0,5,5,0" FontSize="16" FontWeight="Bold"/>
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,5">
+                    <Image Grid.RowSpan="2" Width="200" Height="200" Margin="0,0,10,0"
+                           Source="{Binding SelectedCoverArt.Preview}" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding SelectedCoverArt.Label, TargetNullValue={x:Static resx:Resources.TAGEDITOR_NOCOVERART}, FallbackValue={x:Static resx:Resources.TAGEDITOR_NOCOVERART}}"
+                               VerticalAlignment="Top" TextTrimming="WordEllipsis"/>
+                    <Grid Grid.Column="1" Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto,Auto" VerticalAlignment="Bottom">
+                        <Button Content="{x:Static resx:Resources.TAGEDITOR_IMPORT}" Margin="0,0,10,0" Click="ImportCoverArt_Click"
+                                IsEnabled="{Binding HasSelectedCoverArt}"/>
+                        <ComboBox Grid.Column="2" Width="100" VerticalAlignment="Center"
+                                  ItemsSource="{Binding CoverArts}" SelectedItem="{Binding SelectedCoverArt, Mode=TwoWay}">
+                            <ComboBox.DataTemplates>
+                                <DataTemplate DataType="vm:CoverArtItem">
+                                    <TextBlock Text="{Binding Number}"/>
+                                </DataTemplate>
+                            </ComboBox.DataTemplates>
+                        </ComboBox>
+                        <Button Grid.Column="3" Content="-" Margin="10,0,0,0" FontWeight="Bold"
+                                Command="{Binding RemoveCoverArt}" IsEnabled="{Binding HasSelectedCoverArt}"/>
+                        <Button Grid.Column="4" Content="+" Margin="10,0,0,0" FontWeight="Bold"
+                                Command="{Binding AddCoverArt}"/>
+                    </Grid>
+                </Grid>
 
-                <TextBlock Text="Lyrics" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Text="{x:Static resx:Resources.LYRICS_UNTIMEDLYRICS}" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
                 <TextBox Text="{Binding UntimedLyrics}" AcceptsReturn="True" TextWrapping="Wrap"
                          MinHeight="90" Margin="0,5,0,0"/>
             </StackPanel>	

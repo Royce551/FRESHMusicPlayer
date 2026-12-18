@@ -610,4 +610,79 @@ Newly added tracks won't show in the artists or albums tabs until processing is 
   <data name="SETTINGS_RESTARTFMP" xml:space="preserve">
     <value>Restart FMP to apply your changes</value>
   </data>
+  <data name="DIALOG_NO" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="DIALOG_YES" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="FILEFILTER_IMAGEFILES" xml:space="preserve">
+    <value>Image Files</value>
+  </data>
+  <data name="FILEFILTER_OTHER" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="LYRICS_UNTIMEDLYRICS" xml:space="preserve">
+    <value>Untimed Lyrics</value>
+  </data>
+  <data name="MENUBAR_CLOSE" xml:space="preserve">
+    <value>_Close</value>
+  </data>
+  <data name="MENUBAR_FILE" xml:space="preserve">
+    <value>_File</value>
+  </data>
+  <data name="MENUBAR_OPEN" xml:space="preserve">
+    <value>_Open...</value>
+  </data>
+  <data name="MENUBAR_SAVE" xml:space="preserve">
+    <value>_Save</value>
+  </data>
+  <data name="TAGEDITOR_ALBUMARTIST" xml:space="preserve">
+    <value>Album Artist</value>
+  </data>
+  <data name="TAGEDITOR_BACKGROUNDSAVE" xml:space="preserve">
+    <value>The changes will be applied when you play a new track.</value>
+  </data>
+  <data name="TAGEDITOR_COMPOSER" xml:space="preserve">
+    <value>Composer</value>
+  </data>
+  <data name="TAGEDITOR_COVERART" xml:space="preserve">
+    <value>Cover Art</value>
+  </data>
+  <data name="TAGEDITOR_DISCTOTAL" xml:space="preserve">
+    <value>Disc Total</value>
+  </data>
+  <data name="TAGEDITOR_NOCOVERART" xml:space="preserve">
+    <value>No cover art present</value>
+  </data>
+  <data name="TAGEDITOR_OPEN_AUDIO_FILE" xml:space="preserve">
+    <value>Open Audio File</value>
+  </data>
+  <data name="TAGEDITOR_SAVE" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TAGEDITOR_SAVECHANGES" xml:space="preserve">
+    <value>Save changes to "{0}"?</value>
+  </data>
+  <data name="TAGEDITOR_TITLE" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="TAGEDITOR_TRACKTOTAL" xml:space="preserve">
+    <value>Track Total</value>
+  </data>
+  <data name="TAGEDITOR_WINDOWTITLE" xml:space="preserve">
+    <value>FRESHMusicPlayer Tag Editor</value>
+  </data>
+  <data name="TRACKINFO_ALBUMINFO" xml:space="preserve">
+    <value>Album Info</value>
+  </data>
+  <data name="TRACKINFO_TRACKINFO" xml:space="preserve">
+    <value>Track Info</value>
+  </data>
+  <data name="TAGEDITOR_ARTIST" xml:space="preserve">
+    <value>Artist</value>
+  </data>
+  <data name="TAGEDITOR_IMPORT" xml:space="preserve">
+    <value>Import</value>
+  </data>
 </root>

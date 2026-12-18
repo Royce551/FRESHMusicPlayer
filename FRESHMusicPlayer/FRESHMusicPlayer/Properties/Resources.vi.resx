@@ -529,4 +529,79 @@
   <data name="SETTINGS_RESTARTFMP" xml:space="preserve">
     <value></value>
   </data>
+  <data name="DIALOG_NO" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="DIALOG_YES" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FILEFILTER_IMAGEFILES" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FILEFILTER_OTHER" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="LYRICS_UNTIMEDLYRICS" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="MENUBAR_CLOSE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="MENUBAR_FILE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="MENUBAR_OPEN" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="MENUBAR_SAVE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_ALBUMARTIST" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_BACKGROUNDSAVE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_COMPOSER" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_COVERART" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_DISCTOTAL" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_NOCOVERART" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_OPEN_AUDIO_FILE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_SAVE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_SAVECHANGES" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_TITLE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_TRACKTOTAL" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_WINDOWTITLE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TRACKINFO_ALBUMINFO" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TRACKINFO_TRACKINFO" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_ARTIST" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_IMPORT" xml:space="preserve">
+    <value></value>
+  </data>
 </root>

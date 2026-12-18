@@ -1,17 +1,19 @@
 using ATL;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FRESHMusicPlayer.Backends;
+using FRESHMusicPlayer.Properties;
 using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace FRESHMusicPlayer.ViewModels.TagEditor;
 
 public partial class TagEditorViewModel : ViewModelBase
 {
-    private const string EditorTitle = "FRESHMusicPlayer Tag Editor";
-
     public string? FilePath { get; private set; }
 
     [ObservableProperty]
@@ -39,10 +41,10 @@ public partial class TagEditorViewModel : ViewModelBase
         {
             if (FilePath is null)
             {
-                return EditorTitle;
+                return Resources.TAGEDITOR_WINDOWTITLE;
             }
 
-            var title = $"{Path.GetFileName(FilePath)} - {EditorTitle}";
+            var title = $"{Path.GetFileName(FilePath)} - {Resources.TAGEDITOR_WINDOWTITLE}";
             return UnsavedChanges && !SavePending ? $"*{title}" : title;
         }
     }
@@ -83,6 +85,25 @@ public partial class TagEditorViewModel : ViewModelBase
     [ObservableProperty]
     public partial string? UntimedLyrics { get; set; }
 
+    public ObservableCollection<CoverArtItem> CoverArts { get; } = [];
+
+    private CoverArtItem? selectedCoverArt;
+    public CoverArtItem? SelectedCoverArt
+    {
+        get => selectedCoverArt;
+        set
+        {
+            var previousCoverArt = selectedCoverArt;
+            if (!SetProperty(ref selectedCoverArt, value)) return;
+
+            OnPropertyChanged(nameof(HasSelectedCoverArt));
+            previousCoverArt?.Preview = null;
+            value?.LoadPreview();
+        }
+    }
+
+    public bool HasSelectedCoverArt => SelectedCoverArt is not null;
+
     public TagEditorViewModel(string? filePath = null)
     {
         if (filePath is null) return;
@@ -107,11 +128,54 @@ public partial class TagEditorViewModel : ViewModelBase
         TrackTotal = track.TrackTotal.ToString();
         DiscTotal = track.DiscTotal.ToString();
         UntimedLyrics = track.Lyrics?.UnsynchronizedLyrics;
+        SelectedCoverArt = null;
+        CoverArts.Clear();
+        foreach (var coverArt in track.EmbeddedPictures)
+        {
+            CoverArts.Add(new CoverArtItem(coverArt, CoverArts.Count + 1));
+        }
+        SelectedCoverArt = CoverArts.FirstOrDefault();
         UnsavedChanges = false;
         StatusMessage = null;
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(CanEditTags));
         OnPropertyChanged(nameof(CanSave));
+    }
+
+    public void AddCoverArt()
+    {
+        var lastFrontPosition = CoverArts.Select(cover => cover.Picture)
+            .Where(cover => cover.PicType == PictureInfo.PIC_TYPE.Front)
+            .Select(cover => cover.Position).DefaultIfEmpty(0).Max();
+        var coverArt = new CoverArtItem(new PictureInfo(PictureInfo.PIC_TYPE.Front, lastFrontPosition + 1), CoverArts.Count + 1);
+        CoverArts.Add(coverArt);
+        SelectedCoverArt ??= coverArt;
+        UnsavedChanges = true;
+        StatusMessage = null;
+    }
+
+    public void RemoveCoverArt()
+    {
+        if (SelectedCoverArt is not { } coverArt) return;
+
+        var index = CoverArts.IndexOf(coverArt);
+        CoverArts.RemoveAt(index);
+        for (var i = index; i < CoverArts.Count; i++)
+        {
+            CoverArts[i].Number = i + 1;
+        }
+        SelectedCoverArt = CoverArts.Count == 0 ? null : CoverArts[Math.Min(index, CoverArts.Count - 1)];
+        UnsavedChanges = true;
+        StatusMessage = null;
+    }
+
+    public void ImportCoverArt(byte[] imageData)
+    {
+        if (SelectedCoverArt is not { } coverArt) return;
+
+        coverArt.ReplacePicture(imageData);
+        UnsavedChanges = true;
+        StatusMessage = null;
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -128,15 +192,12 @@ public partial class TagEditorViewModel : ViewModelBase
 
     public async Task SaveAsync()
     {
-        if (FilePath is not { } filePath || !UnsavedChanges)
-        {
-            return;
-        }
+        if (FilePath is not { } filePath || !UnsavedChanges) return;
 
         if (OperatingSystem.IsWindows() && filePath == MainView.Player.FilePath)
         {
             SavePending = true;
-            StatusMessage = "The changes will be applied when you play a new track.";
+            StatusMessage = Resources.TAGEDITOR_BACKGROUNDSAVE;
             return;
         }
 
@@ -157,6 +218,14 @@ public partial class TagEditorViewModel : ViewModelBase
         };
         track.Lyrics ??= new LyricsInfo();
         track.Lyrics.UnsynchronizedLyrics = UntimedLyrics ?? string.Empty;
+        track.EmbeddedPictures.Clear();
+        foreach (var coverArt in CoverArts)
+        {
+            if (coverArt.Picture.PictureData is { Length: > 0 })
+            {
+                track.EmbeddedPictures.Add(coverArt.Picture);
+            }
+        }
 
         if (!await Task.Run(() => track.Save()))
         {
@@ -166,5 +235,59 @@ public partial class TagEditorViewModel : ViewModelBase
         UnsavedChanges = false;
         MainView.Library.Update(filePath, new FileMetadataProvider(filePath));
         StatusMessage = string.Empty;
+    }
+}
+
+public partial class CoverArtItem : ObservableObject
+{
+    public PictureInfo Picture { get; private set; }
+
+    [ObservableProperty]
+    public partial int Number { get; set; }
+
+    private Bitmap? preview;
+    public Bitmap? Preview
+    {
+        get => preview;
+        set
+        {
+            var previousPreview = preview;
+            if (!SetProperty(ref preview, value)) return;
+
+            previousPreview?.Dispose();
+            OnPropertyChanged(nameof(Label));
+        }
+    }
+
+    public string Label => Preview is { } preview
+        ? $"{preview.PixelSize.Width}x{preview.PixelSize.Height}\n{Picture.NativeFormat.ToString().ToUpperInvariant()}\n{Picture.PicType}"
+        : Resources.TAGEDITOR_NOCOVERART;
+
+    public CoverArtItem(PictureInfo picture, int number)
+    {
+        Picture = picture;
+        Number = number;
+    }
+
+    public void LoadPreview()
+    {
+        if (Picture.PictureData is not { Length: > 0 } data) return;
+
+        Preview = DecodePreview(data);
+    }
+
+    public void ReplacePicture(byte[] data)
+    {
+        var picture = PictureInfo.fromBinaryData(data, Picture.PicType);
+        picture.Position = Picture.Position;
+        var preview = DecodePreview(data);
+        Picture = picture;
+        Preview = preview;
+    }
+
+    private static Bitmap DecodePreview(byte[] data)
+    {
+        using var stream = new MemoryStream(data);
+        return new Bitmap(stream);
     }
 }

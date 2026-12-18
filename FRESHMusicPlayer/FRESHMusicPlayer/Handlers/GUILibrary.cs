@@ -43,13 +43,16 @@ namespace FRESHMusicPlayer.Handlers
         {
             var tracks = Database.GetCollection<DatabaseTrack>(TracksCollectionName);
             var track = tracks.FindOne(x => x.Path == path);
-            if (track is null)
-            {
-                return;
-            }
+            if (track is null) return;
 
+            var previousAlbum = track.Album;
             track.UpdateFieldsFrom(newMetadata);
-            if (tracks.Update(track) && RaiseLibraryChangedEvents)
+            if (!tracks.Update(track)) return;
+
+            var album = track.Album;
+            Database.GetCollection<CachedCoverArt>("CachedCoverArt")
+                .DeleteMany(x => x.Album == previousAlbum || x.Album == album);
+            if (RaiseLibraryChangedEvents)
             {
                 Dispatcher.UIThread.Invoke(() => TracksUpdated?.Invoke(null, [path]));
             }
@@ -212,7 +215,7 @@ namespace FRESHMusicPlayer.Handlers
 
         private async Task<byte[]?> CacheCoverArtThumbnail(string albumName)
         {
-            MemoryStream? saveStream = new MemoryStream();
+            using var saveStream = new MemoryStream();
 
             await Task.Run(async () =>
             {
@@ -220,15 +223,17 @@ namespace FRESHMusicPlayer.Handlers
                 if (tracks.Count == 0) return;
 
                 var track = tracks[0];
-                var x = (await BackendManager.CreateAndLoadBackendAndGetMetadataAsync(track.Path)).metadata.CoverArt;
+                var metadata = (await BackendManager.CreateAndLoadBackendAndGetMetadataAsync(track.Path)).metadata;
+                if (metadata?.CoverArt is not { Length: > 0 } coverArt) return;
 
-
-                Bitmap.DecodeToWidth(new MemoryStream(x), 48).Save(saveStream);
+                using var imageStream = new MemoryStream(coverArt);
+                using var thumbnail = Bitmap.DecodeToWidth(imageStream, 48);
+                thumbnail.Save(saveStream);
 
                 Database.GetCollection<CachedCoverArt>("CachedCoverArt").Insert(new CachedCoverArt { Album = albumName, Cover = saveStream.ToArray() });
             });
             
-            return saveStream.ToArray() ?? null;
+            return saveStream.Length == 0 ? null : saveStream.ToArray();
         }
 
         private void HandleImportUndoNotification(string[] tracks)
