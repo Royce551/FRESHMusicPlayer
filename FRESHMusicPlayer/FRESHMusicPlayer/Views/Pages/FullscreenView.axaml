@@ -4,6 +4,7 @@
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:vm="using:FRESHMusicPlayer.ViewModels"
+			 xmlns:utilities="using:FRESHMusicPlayer.Utilities"
 			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450" Background="Black"
 			 x:Class="FRESHMusicPlayer.Views.FullscreenView" Loaded="UserControl_Loaded"
 			 x:DataType="vm:FullscreenViewModel">
@@ -16,7 +17,7 @@
 			<Button Content="{x:Static resx:Resources.CONTROLS_BACK}" Command="{Binding Back}"/>
 			<CheckBox Content="{x:Static resx:Resources.FULLSCREEN_FOCUSMODE}" IsChecked="{Binding FocusMode}"/>
 		</StackPanel>
-		<TransitioningContentControl ZIndex="0" Content="{Binding CurrentMetadata}">
+		<TransitioningContentControl ZIndex="0" Content="{Binding CurrentMetadata}" ClipToBounds="True">
 			<TransitioningContentControl.ContentTemplate>
 				<DataTemplate DataType="vm:MetadataViewModel">
 					<Panel>
@@ -90,9 +91,7 @@
 				</DataTemplate>
 			</TransitioningContentControl.ContentTemplate>
 			<TransitioningContentControl.PageTransition>
-				<CompositePageTransition>
-					<PageSlide Orientation="Horizontal" Duration="0:00:01" SlideInEasing="ExponentialEaseOut" SlideOutEasing="ExponentialEaseOut"/>
-				</CompositePageTransition>
+				<utilities:CompositorPageSlide Orientation="Horizontal" Duration="0:00:01" SlideOutEasing="ExponentialEaseOut"/>
 			</TransitioningContentControl.PageTransition>
 		</TransitioningContentControl>
 	</Panel>

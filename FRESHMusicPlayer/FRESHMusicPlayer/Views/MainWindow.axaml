@@ -6,6 +6,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="clr-namespace:FRESHMusicPlayer.Views"
+        xmlns:utilities="using:FRESHMusicPlayer.Utilities"
         mc:Ignorable="d" Height="{Binding Config.WindowHeight, Mode=TwoWay}" Width="{Binding Config.WindowWidth, Mode=TwoWay}" d:DesignWidth="800" d:DesignHeight="600"
         x:Class="FRESHMusicPlayer.Views.MainWindow" Deactivated="Window_Deactivated" Activated="Window_Activated_1" DragDrop.DragEnter="root_DragEnter" DragDrop.DragLeave="root_DragLeave" DragDrop.AllowDrop="True"
         x:DataType="vm:MainViewModel" PointerWheelChanged="Window_PointerWheelChanged" Closed="Window_Closed" KeyDown="root_KeyDown" PointerPressed="root_PointerPressed"
@@ -364,11 +365,11 @@
     <DockPanel ZIndex="0" Margin="{Binding MainContentMargin}">
       <ContentControl x:Name="SidePaneControl" DockPanel.Dock="Right" Width="{Binding SidePanelWidth}" Content="{Binding SidePaneView}" Background="AliceBlue"/>
 
-      <TransitioningContentControl Content="{Binding SelectedView}">
+      <TransitioningContentControl Content="{Binding SelectedView}" ClipToBounds="True">
         <TransitioningContentControl.PageTransition>
           <CompositePageTransition>
-            <CrossFade Duration="0:00:00.1"/>
-            <PageSlide Orientation="Vertical" Duration="0:00:00.25" SlideInEasing="QuadraticEaseOut" SlideOutEasing="QuadraticEaseIn"/>
+            <CrossFade Duration="0:00:00.08"/>
+            <utilities:CompositorPageSlide Duration="0:00:00.2"/>
           </CompositePageTransition>
         </TransitioningContentControl.PageTransition>
       </TransitioningContentControl>
