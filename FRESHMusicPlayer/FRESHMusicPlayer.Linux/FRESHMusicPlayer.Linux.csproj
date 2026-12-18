@@ -70,4 +70,13 @@
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
   </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.0" PrivateAssets="All" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <HotAvaloniaMode>Minimal</HotAvaloniaMode>
+  </PropertyGroup>
 </Project>

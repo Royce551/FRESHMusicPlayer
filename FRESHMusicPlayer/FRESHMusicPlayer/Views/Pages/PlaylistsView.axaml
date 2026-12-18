@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:FRESHMusicPlayer.ViewModels"
+             xmlns:drag="clr-namespace:Avalonia.Xaml.Interactions.Draggable;assembly=Xaml.Behaviors.Interactions.Draggable"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="FRESHMusicPlayer.Views.PlaylistsView" Background="{DynamicResource BackgroundColor}" DragDrop.AllowDrop="True" DragDrop.DragEnter="DragEnter" DragDrop.Drop="DragDrop"
              x:DataType="vm:PlaylistsViewModel">
@@ -93,7 +94,7 @@
 								<Setter Property="(Interaction.Behaviors)">
 									<BehaviorCollectionTemplate>
 										<BehaviorCollection>
-											<ListReorderDragBehavior Orientation="Vertical"/>
+											<drag:ListReorderDragBehavior Orientation="Vertical"/>
 										</BehaviorCollection>
 									</BehaviorCollectionTemplate>
 								</Setter>

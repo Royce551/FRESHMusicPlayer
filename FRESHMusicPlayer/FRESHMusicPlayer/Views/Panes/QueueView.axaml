@@ -5,6 +5,7 @@
              xmlns:local="using:FRESHMusicPlayer.Views"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:FRESHMusicPlayer.ViewModels"
+             xmlns:drag="clr-namespace:Avalonia.Xaml.Interactions.Draggable;assembly=Xaml.Behaviors.Interactions.Draggable"
              mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="450" x:DataType="vm:QueueViewModel" DragDrop.AllowDrop="True" DragDrop.Drop="UserControl_Drop"
              x:Class="FRESHMusicPlayer.Views.QueueView" Background="{DynamicResource SecondaryColor}">
   <Design.DataContext>
@@ -36,7 +37,7 @@
 			 <Setter Property="(Interaction.Behaviors)">
 				 <BehaviorCollectionTemplate>
 					 <BehaviorCollection>
-						 <ItemDragBehavior Orientation="Vertical"/>
+						 <drag:ItemDragBehavior Orientation="Vertical"/>
                      </BehaviorCollection>
                  </BehaviorCollectionTemplate>
              </Setter>

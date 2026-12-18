@@ -129,6 +129,12 @@ public partial class TagEditorWindow : Window
             if (ViewModel.SavePending)
             {
                 Hide();
+                ViewModel.MainView.Notifications.Add(new Handlers.Notification(ViewModel.MainView)
+                {
+                    ContentText = Properties.Resources.TAGEDITOR_BACKGROUNDSAVE,
+                    Type = Handlers.NotificationType.Success,
+                    DisplayAsToast = true
+                });
                 return;
             }
             if (ViewModel.UnsavedChanges) return;
