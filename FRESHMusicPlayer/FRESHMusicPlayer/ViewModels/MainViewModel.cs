@@ -377,28 +377,17 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     private async void Player_SongException(object? sender, PlaybackExceptionEventArgs e)
     {
         var message = new StringBuilder();
-        message.AppendLine(Properties.Resources.NOTIFICATION_PLAYBACK_ERROR);
-        message.AppendLine();
+        var metadata = await Library.GetFallbackTrackAsync(Player.FilePath);
+
+        message.AppendLine($"\"{string.Join(", ", metadata.Artists)} - {metadata.Title}\" could not be played. The file type may not be supported.");
         LoggingHandler.Log("Song Exception:");
-        foreach (var problem in e.Problems)
-        {
-            var problemString = problem.Value switch
-            {
-                BackendLoadResult.NotSupported => Properties.Resources.PLAYBACK_NOT_SUPPORTED,
-                BackendLoadResult.Invalid => Properties.Resources.PLAYBACK_INVALID,
-                BackendLoadResult.Corrupt => Properties.Resources.PLAYBACK_CORRUPT,
-                BackendLoadResult.UnknownError => Properties.Resources.PLAYBACK_UNKNOWN_ERROR,
-                _ => throw new InvalidOperationException()
-            };
-            message.AppendLine($"{problem.Key}: {problemString}");
-        }
         foreach (var exception in e.Exceptions)
         {
             LoggingHandler.Log(exception.ToString());
         }
+
         if (Player.Queue.Position < Player.Queue.Queue.Count)
         {
-            message.AppendLine();
             message.AppendLine(Properties.Resources.NOTIFICATION_SKIPPED_TRACK);
             await Task.Delay(100); // it's a little silly but it works
             Dispatcher.UIThread.Invoke(() => Next());

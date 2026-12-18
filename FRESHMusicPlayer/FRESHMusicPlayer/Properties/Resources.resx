@@ -558,7 +558,7 @@
     <value>Unknown error</value>
   </data>
   <data name="NOTIFICATION_SKIPPED_TRACK" xml:space="preserve">
-    <value>Skipped to the next track</value>
+    <value>Skipped to the next track.</value>
   </data>
   <data name="MAINWINDOW_LOADING_TITLE" xml:space="preserve">
     <value>Loading... - {0}</value>

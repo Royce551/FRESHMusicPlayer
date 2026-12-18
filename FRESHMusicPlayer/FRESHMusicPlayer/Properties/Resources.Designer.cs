@@ -615,7 +615,7 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Skipped to the next track.
+        ///   Looks up a localized string similar to Skipped to the next track..
         /// </summary>
         public static string NOTIFICATION_SKIPPED_TRACK {
             get {

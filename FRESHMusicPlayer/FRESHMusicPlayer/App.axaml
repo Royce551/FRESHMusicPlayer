@@ -29,7 +29,16 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          
+          <SolidColorBrush x:Key="PrimaryTextColor" Color="#000000"/>
+          <SolidColorBrush x:Key="SecondaryTextColor" Color="#56616B"/>
+          <SolidColorBrush x:Key="BackgroundColor" Color="#FAFBFC"/>
+          <SolidColorBrush x:Key="SecondaryColor" Color="#F0F3F5"/>
+          <SolidColorBrush x:Key="ForegroundColor" Color="#E3E9ED"/>
+          <SolidColorBrush x:Key="ControlColor" Color="#ADB9C2"/>
+          <SolidColorBrush x:Key="AccentColor" Color="#236F9D"/>
+          <SolidColorBrush x:Key="AccentColorHigh" Color="#1C608A"/>
+          <SolidColorBrush x:Key="PrimaryTextColorOverAccent" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="SecondaryTextColorOverAccent" Color="#E3EEF5"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
         </ResourceDictionary>

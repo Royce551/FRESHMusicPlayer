@@ -177,7 +177,7 @@ namespace FRESHMusicPlayer.Handlers.PlaybackIntegrations
             var releases = new List<(string Name, string Id)>();
             string jsonString;
             try { jsonString = httpClient.GetStringAsync($"https://musicbrainz.org/ws/2/release/?query={query}&fmt=json").Result; }
-            catch (AggregateException)
+            catch (AggregateException e)
             {
                 Worked = false;
                 return releases;

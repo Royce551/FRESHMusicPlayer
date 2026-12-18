@@ -13,7 +13,7 @@
             <NativeMenuItem Header="_File">
                 <NativeMenu>
 					<NativeMenuItem Header="_Open..."/>
-                    <NativeMenuItem Header="_Save"/>
+                    <NativeMenuItem Header="_Save" Command="{Binding Save}"/>
                     <NativeMenuItemSeparator/>
                     <NativeMenuItem Header="_Close"/>
                 </NativeMenu>
@@ -25,7 +25,7 @@
     <DockPanel>
 	    <NativeMenuBar DockPanel.Dock="Top" Background="{DynamicResource ForegroundColor}"/>	
         <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Background="{DynamicResource ForegroundColor}">
-			<Button DockPanel.Dock="Right" Classes="controlcolored" Content="Save" Margin="10,5"/>
+			<Button DockPanel.Dock="Right" Classes="controlcolored" Content="Save" Command="{Binding Save}" Margin="10,5"/>
         </DockPanel>
         <ScrollViewer>
 		    <StackPanel Grid.IsSharedSizeScope="True" Margin="10">
@@ -42,11 +42,11 @@
                     <TextBlock Text="Genre" Grid.Row="3" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
                     <TextBlock Text="Year" Grid.Row="4" Grid.Column="0" Margin="0,5,0,0" VerticalAlignment="Center"/>
 
-                    <TextBox Grid.Row="0" Grid.Column="1" Margin="10,5,0,0"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" Margin="10,5,0,0"/>
-                    <TextBox Grid.Row="2" Grid.Column="1" Margin="10,5,0,0"/>
-                    <TextBox Grid.Row="3" Grid.Column="1" Margin="10,5,0,0"/>
-                    <TextBox Grid.Row="4" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="0" Text="{Binding Artist}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="1" Text="{Binding Title}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="2" Text="{Binding Album}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="3" Text="{Binding Genre}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="4" Text="{Binding Year}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0"/>
                 </Grid>
 
                 <TextBlock Text="Album Info" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
@@ -65,12 +65,12 @@
                     <TextBlock Text="Track Total" Grid.Row="2" Grid.Column="2" Margin="50,5,0,0" VerticalAlignment="Center"/>
                     <TextBlock Text="Disc Total" Grid.Row="3" Grid.Column="2" Margin="50,5,0,0" VerticalAlignment="Center"/>
 
-                    <TextBox Grid.Row="0" Grid.Column="1" Margin="10,5,0,0" Grid.ColumnSpan="3"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" Margin="10,5,0,0" Grid.ColumnSpan="3"/>
-                    <TextBox Grid.Row="2" Grid.Column="1" Margin="10,5,0,0"/>
-                    <TextBox Grid.Row="3" Grid.Column="1" Margin="10,5,0,0"/>
-                    <TextBox Grid.Row="2" Grid.Column="3" Margin="10,5,0,0"/>
-                    <TextBox Grid.Row="3" Grid.Column="3" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="0" Text="{Binding AlbumArtist}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0" Grid.ColumnSpan="3"/>
+                    <TextBox Grid.Row="1" Text="{Binding Composer}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0" Grid.ColumnSpan="3"/>
+                    <TextBox Grid.Row="2" Text="{Binding TrackNumber}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="3" Text="{Binding DiscNumber}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="1" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="2" Text="{Binding TrackTotal}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="3" Margin="10,5,0,0"/>
+                    <TextBox Grid.Row="3" Text="{Binding DiscTotal}" FontSize="14" TextChanged="TextBox_TextChanged" Grid.Column="3" Margin="10,5,0,0"/>
                 </Grid>
 
                 <TextBlock Text="Cover Art" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>

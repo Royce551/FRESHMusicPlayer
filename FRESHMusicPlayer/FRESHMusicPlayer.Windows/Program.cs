@@ -24,6 +24,10 @@ class Program
 
         return AppBuilder.Configure<App>()
                 .UsePlatformDetect()
+                .With(new Win32PlatformOptions
+                {
+                    UseCompositionSwapChain = true
+                })
                 .LogToTrace();
     }
 }
