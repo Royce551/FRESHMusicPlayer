@@ -212,6 +212,15 @@ namespace FRESHMusicPlayer.Properties {
                 return ResourceManager.GetString("CONTROLS_OPEN_STREAM", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Open in Tag Editor.
+        /// </summary>
+        public static string CONTROLS_OPEN_TAGEDITOR {
+            get {
+                return ResourceManager.GetString("CONTROLS_OPEN_TAGEDITOR", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Pause after current track.

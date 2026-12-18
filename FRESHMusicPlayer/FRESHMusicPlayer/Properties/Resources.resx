@@ -156,6 +156,9 @@
   <data name="CONTROLS_OPEN_FILEEXPLORER" xml:space="preserve">
     <value>Open in File Explorer</value>
   </data>
+  <data name="CONTROLS_OPEN_TAGEDITOR" xml:space="preserve">
+    <value>Open in Tag Editor</value>
+  </data>
   <data name="LIBRARY_FOOTER" xml:space="preserve">
     <value>Tracks: {0} • {1}</value>
   </data>

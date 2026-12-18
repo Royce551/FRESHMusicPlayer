@@ -1050,17 +1050,18 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     public async void OpenSearchCommand() => await OpenSidePaneAsync("FRESHMusicPlayer.Search", 300);
 
-    public async Task OpenTagEditor()
+    public void OpenTagEditor()
     {
+        var filePath = Player.FileLoaded && File.Exists(Player.FilePath) ? Player.FilePath : null;
         var window = new TagEditorWindow
         {
-            DataContext = new TagEditorViewModel(Player.FileLoaded ? Player.FilePath : null)
+            DataContext = new TagEditorViewModel(filePath)
             {
                 MainView = this
             }
         };
 
-        await window.ShowDialog(MainWindow);
+        window.Show(MainWindow);
     }
 
     public async Task OpenPlaylistManagement()

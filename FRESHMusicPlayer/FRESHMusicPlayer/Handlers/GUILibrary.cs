@@ -39,6 +39,22 @@ namespace FRESHMusicPlayer.Handlers
 
         public void TriggerUpdate() => TracksUpdated?.Invoke(null, []);
 
+        public override void Update(string path, IMetadataProvider newMetadata)
+        {
+            var tracks = Database.GetCollection<DatabaseTrack>(TracksCollectionName);
+            var track = tracks.FindOne(x => x.Path == path);
+            if (track is null)
+            {
+                return;
+            }
+
+            track.UpdateFieldsFrom(newMetadata);
+            if (tracks.Update(track) && RaiseLibraryChangedEvents)
+            {
+                Dispatcher.UIThread.Invoke(() => TracksUpdated?.Invoke(null, [path]));
+            }
+        }
+
         public override async Task ImportAsync(List<string> tracks)
         {
             LoggingHandler.Log($"Importing {string.Join(", ", tracks)}");

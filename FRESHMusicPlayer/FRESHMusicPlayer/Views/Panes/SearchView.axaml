@@ -46,6 +46,7 @@
                 <MenuItem Header="{x:Static resx:Resources.PLAYLISTMANAGEMENT}" Command="{Binding PlaylistManagement}"/>
                 <MenuItem Header="{x:Static resx:Resources.LIBRARY_REMOVE}" Command="{Binding RemoveFromLibrary}"/>
                 <MenuItem Header="{x:Static resx:Resources.CONTROLS_OPEN_FILEEXPLORER}" Command="{Binding OpenInFileExplorer}"/>
+                <MenuItem Header="{x:Static resx:Resources.CONTROLS_OPEN_TAGEDITOR}" Command="{Binding OpenInTagEditor}" IsEnabled="{Binding CanOpenInTagEditor}"/>
               </ContextMenu>
             </Grid.ContextMenu>
           </Grid>

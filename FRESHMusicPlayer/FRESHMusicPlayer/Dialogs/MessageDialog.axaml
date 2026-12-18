@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resx="using:FRESHMusicPlayer.Properties"
+        x:Class="FRESHMusicPlayer.MessageDialog"
+        Width="400" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        TransparencyLevelHint="Transparent" ShowInTaskbar="False" WindowDecorations="None"
+        CanResize="False">
+    <Border Padding="10" CornerRadius="2" BorderThickness="1" BorderBrush="{DynamicResource PrimaryTextColor}" Background="{DynamicResource ForegroundColor}">
+        <StackPanel>
+            <ScrollViewer MaxHeight="320">
+                <TextBlock x:Name="MessageTextBlock" TextWrapping="Wrap"/>
+            </ScrollViewer>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                <Button x:Name="YesButton" Content="Yes" Click="Yes_Click"/>
+                <Button x:Name="NoButton" Content="No" Click="No_Click"/>
+                <Button x:Name="CancelButton" Content="{x:Static resx:Resources.DIALOG_CANCEL}" Click="Cancel_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -2,7 +2,9 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
+using FRESHMusicPlayer.ViewModels.TagEditor;
 using FRESHMusicPlayer.Views;
+using FRESHMusicPlayer.Views.TagEditor;
 using SIADL.Avalonia;
 using System;
 using System.Collections.Generic;
@@ -87,6 +89,7 @@ namespace FRESHMusicPlayer.ViewModels
         public partial int Id { get; set; }
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanOpenInTagEditor))]
         public partial string Path { get; set; }
 
         [ObservableProperty]
@@ -139,6 +142,8 @@ namespace FRESHMusicPlayer.ViewModels
         public partial bool IsMissing { get; set; } = false;
 
         public double Opacity => IsMissing ? 0.6 : 1;
+
+        public bool CanOpenInTagEditor => File.Exists(Path);
 
         public string[]? TracksInCollection { get; set; }
 
@@ -245,6 +250,19 @@ namespace FRESHMusicPlayer.ViewModels
         public void OpenInFileExplorer()
         {
             SIADLUtilities.OpenURL(System.IO.Path.GetDirectoryName(Path));
+        }
+
+        public void OpenInTagEditor()
+        {
+            var window = new TagEditorWindow
+            {
+                DataContext = new TagEditorViewModel(Path)
+                {
+                    MainView = ViewModel.MainView
+                }
+            };
+
+            window.Show(ViewModel.MainView.MainWindow);
         }
 
         public void RemoveFromLibrary()
