@@ -1,360 +1,360 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 using FRESHMusicPlayer.Backends;
-using FRESHMusicPlayer.Desktop;
 using FRESHMusicPlayer.Handlers;
 using FRESHMusicPlayer.Handlers.PlaybackIntegrations;
 using FRESHMusicPlayer.Linux.DBus;
 using FRESHMusicPlayer.ViewModels;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Threading.Tasks;
 using Tmds.DBus.Protocol;
+using Status = FRESHMusicPlayer.Handlers.PlaybackIntegrations.PlaybackStatus;
 
 namespace FRESHMusicPlayer.Linux.Platform
 {
     public class MPRISIntegration : IPlaybackIntegration
     {
-        DBusMediaPlayer mediaPlayer;
-        MainViewModel viewModel;
-        Window window;
+        private DBusMediaPlayer? mediaPlayer;
 
         public MPRISIntegration(MainViewModel viewModel, Window window)
         {
-            this.viewModel = viewModel;
-            this.window = window;
-
-            _ = InitializeAsync();
+            // The generated handler captures the current synchronization context.
+            Dispatcher.UIThread.Post(() => _ = InitializeAsync(viewModel, window));
         }
 
-        private async Task InitializeAsync()
+        private async Task InitializeAsync(MainViewModel viewModel, Window window)
         {
-            var connection = new DBusConnection(DBusAddress.Session!);
-            await connection.ConnectAsync();
+            try
+            {
+                if (string.IsNullOrEmpty(DBusAddress.Session))
+                {
+                    LoggingHandler.Log("MPRIS: No session bus available.");
+                    return;
+                }
 
-            mediaPlayer = new DBusMediaPlayer(connection, viewModel, window);
-            await mediaPlayer.AddToDBusAsync();
+                using var connection = new DBusConnection(DBusAddress.Session);
+                await connection.ConnectAsync();
+
+                using var handler = new DBusMediaPlayer(connection, viewModel, window);
+                mediaPlayer = handler;
+                connection.AddMethodHandler(handler);
+                await connection.RequestNameAsync($"org.mpris.MediaPlayer2.FRESHMusicPlayer.instance{Environment.ProcessId}");
+                await connection.DisconnectedAsync();
+            }
+            catch (Exception ex)
+            {
+                LoggingHandler.Log($"MPRIS: {ex.Message}");
+            }
+            finally
+            {
+                mediaPlayer = null;
+            }
         }
 
-        public void Close()
+        public void Close() { }
+
+        public Task UpdateAsync(IMetadataProvider track, Status status)
         {
-
-        }
-
-        public Task UpdateAsync(IMetadataProvider track, PlaybackStatus status)
-        {
-            mediaPlayer.UpdateMetadata(track, status);
-
+            mediaPlayer?.UpdateMetadata(track, status);
             return Task.CompletedTask;
         }
     }
 
-    class DBusMediaPlayer : DBusHandler,
+    sealed class DBusMediaPlayer : DBusHandler, IDisposable,
         IMediaPlayer2Handler, IMediaPlayer2Properties,
         IPlayerHandler, IPlayerProperties
     {
-        private const string ObjectPath = "/org/mpris/MediaPlayer2";
-        private const string ServiceNamePrefix = "org.mpris.MediaPlayer2";
-
         private readonly MainViewModel viewModel;
         private readonly Window window;
-        private bool _emitSignals;
-
-        public bool CanQuit { get; set; }
-        public bool CanRaise { get; set; }
-        public bool HasTrackList { get; set; }
-        public string Identity { get; set; } = "";
-        public string DesktopEntry { get; set; } = "";
-        public string[] SupportedUriSchemes { get; set; } = [];
-        public string[] SupportedMimeTypes { get; set; } = [];
-        public bool CanSetFullscreen { get; set; }
-
-        private bool _fullscreen;
-        public bool Fullscreen
-        {
-            get => _fullscreen;
-            set
-            {
-                _fullscreen = value;
-                Connection.EmitPropertyChanged(Path, this, MediaPlayer2Property.Fullscreen);
-            }
-        }
-
-        private string _playbackStatus = "Stopped";
-        public string PlaybackStatus
-        {
-            get => _playbackStatus;
-            set
-            {
-                ArgumentNullException.ThrowIfNull(value);
-                _playbackStatus = value;
-                Connection.EmitPropertyChanged(Path, this, PlayerProperty.PlaybackStatus);
-            }
-        }
-
-        private string _loopStatus = "None";
-        public string LoopStatus
-        {
-            get => _loopStatus;
-            set
-            {
-                ArgumentNullException.ThrowIfNull(value);
-                _loopStatus = value;
-                Connection.EmitPropertyChanged(Path, this, PlayerProperty.LoopStatus);
-            }
-        }
-
-        private double _rate = 1.0;
-        public double Rate
-        {
-            get => _rate;
-            set
-            {
-                _rate = value;
-                Connection.EmitPropertyChanged(Path, this, PlayerProperty.Rate);
-            }
-        }
-
-        private bool _shuffle;
-        public bool Shuffle
-        {
-            get => _shuffle;
-            set
-            {
-                _shuffle = value;
-                Connection.EmitPropertyChanged(Path, this, PlayerProperty.Shuffle);
-            }
-        }
-
-        private double _volume = 1.0;
-        public double Volume
-        {
-            get => _volume;
-            set
-            {
-                _volume = value;
-                Connection.EmitPropertyChanged(Path, this, PlayerProperty.Volume);
-            }
-        }
-
-        private Dictionary<string, VariantValue> _metadata = new();
-        public Dictionary<string, VariantValue> Metadata
-        {
-            get => _metadata;
-            set
-            {
-                ArgumentNullException.ThrowIfNull(value);
-                _metadata = value;
-                Connection.EmitPropertyChanged(Path, this, PlayerProperty.Metadata);
-            }
-        }
-
-        public long Position { get; set; }
-        public double MinimumRate { get; set; }
-        public double MaximumRate { get; set; }
-        public bool CanGoNext { get; set; }
-        public bool CanGoPrevious { get; set; }
-        public bool CanPlay { get; set; }
-        public bool CanPause { get; set; }
-        public bool CanSeek { get; set; }
-        public bool CanControl { get; set; }
+        private Player Player => viewModel.Player;
+        private IMetadataProvider? currentTrack;
+        private ObjectPath trackId;
+        private long trackNumber;
+        private bool lastShuffle;
+        private double lastVolume;
+        private string lastLoopStatus;
+        private bool lastCanSeek;
 
         public DBusMediaPlayer(DBusConnection connection, MainViewModel viewModel, Window window)
-            : base(connection, ObjectPath, handlesChildPaths: false)
+            : base(connection, "/org/mpris/MediaPlayer2", handlesChildPaths: false)
         {
             this.viewModel = viewModel;
             this.window = window;
+            lastShuffle = Shuffle;
+            lastVolume = Volume;
+            lastLoopStatus = LoopStatus;
+            lastCanSeek = CanSeek;
+            if (Player.FileLoaded && !Player.IsLoading)
+                UpdateMetadata(Player.Metadata, Player.Paused ? Status.Paused : Status.Playing, emit: false);
 
-            viewModel.ProgressTimer.Tick += ProgressTimer_Tick;
-
-            Identity = "FRESHMusicPlayer";
-            CanQuit = false;
-            CanRaise = false;
-            CanSetFullscreen = false;
-            HasTrackList = false;
-            SupportedUriSchemes = ["file"];
-            SupportedMimeTypes = ["audio/mpeg", "audio/ogg"];
-            PlaybackStatus = "Stopped";
-            MinimumRate = 1.0;
-            MaximumRate = 1.0;
-            CanGoNext = true;
-            CanGoPrevious = true;
-            CanPlay = true;
-            CanPause = true;
-            CanSeek = true;
-            CanControl = true;
-            Position = 0;
-            Metadata = new Dictionary<string, VariantValue>
-            {
-                ["xesam:title"] = "Example Song Title"
-            };
+            viewModel.ProgressTimer.Tick += SyncProperties;
         }
 
-        public void UpdateMetadata(IMetadataProvider metadata, PlaybackStatus status)
-        {
-            var metadataDict = new Dictionary<string, VariantValue>
-            {
-                ["mpris:length"] = metadata.Length * 1000000,
-                ["xesam:artist"] = string.Join(", ", metadata.Artists),
-                ["xesam:album"] = metadata.Album,
-                ["xesam:title"] = metadata.Title,
-            };
+        public void Dispose() => viewModel.ProgressTimer.Tick -= SyncProperties;
 
-            var mime = FindMimeType(metadata);
-            if (metadata.CoverArt != null && mime != null)
+        public bool CanQuit => true;
+        public bool CanRaise => true;
+        public bool HasTrackList => false;
+        public string Identity => "FRESHMusicPlayer";
+        public string DesktopEntry => "";
+        public string[] SupportedUriSchemes => ["file"];
+        public string[] SupportedMimeTypes => ["audio/mpeg", "audio/ogg", "audio/flac", "audio/wav", "audio/mp4"];
+        public bool CanSetFullscreen => false;
+        public bool Fullscreen
+        {
+            get => window.WindowState == WindowState.FullScreen;
+            set { }
+        }
+
+        public string PlaybackStatus { get; private set; } = "Stopped";
+        public Dictionary<string, VariantValue> Metadata { get; private set; } = new();
+        public long Position => Player.FileLoaded ? Player.CurrentTime.Ticks / 10 : 0;
+        public double MinimumRate => 1;
+        public double MaximumRate => 1;
+        public bool CanGoNext => true;
+        public bool CanGoPrevious => true;
+        public bool CanPlay => true;
+        public bool CanPause => true;
+        public bool CanSeek => Player.FileLoaded && !Player.IsLoading && Player.TotalTime > TimeSpan.Zero;
+        public bool CanControl => true;
+
+        public double Rate
+        {
+            get => 1;
+            set
             {
-                var url = $"data:{mime};base64,{Convert.ToBase64String(metadata.CoverArt)}";
-                metadataDict.Add("mpris:artUrl", url);
-                LoggingHandler.Log($"MPRIS: Providing cover art URL via direct stream. Inferred mime is {mime}");
+                if (value == 0 && Player.FileLoaded && !Player.Paused)
+                    viewModel.Paused = true;
             }
-
-            Metadata = metadataDict;
-
-            ProgressTimer_Tick(this, EventArgs.Empty);
         }
 
-        private static readonly byte[] BMP = { 66, 77 };
-        private static readonly byte[] GIF = { 71, 73, 70, 56 };
-        private static readonly byte[] JPG = { 255, 216, 255 };
-        private static readonly byte[] PNG = { 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82 };
-        private static readonly byte[] TIFF = { 73, 73, 42, 0 };
-
-        private string? FindMimeType(IMetadataProvider metadata)
+        public string LoopStatus
         {
-            if (metadata is FileMetadataProvider file && file.ATLTrack.EmbeddedPictures.Count != 0)
-                return file.ATLTrack.EmbeddedPictures[0].MimeType;
-
-            var cover = metadata.CoverArt;
-
-            if (cover.Take(2).SequenceEqual(BMP)) return "image/bmp";
-            if (cover.Take(4).SequenceEqual(GIF)) return "image/gif";
-            if (cover.Take(3).SequenceEqual(JPG)) return "image/jpeg";
-            if (cover.Take(16).SequenceEqual(PNG)) return "image/png";
-            if (cover.Take(4).SequenceEqual(TIFF)) return "image/tiff";
-
-            return null;
-        }
-
-        private void ProgressTimer_Tick(object? sender, EventArgs e)
-        {
-            if (!viewModel.Player.FileLoaded)
+            get => Player.Queue.RepeatMode switch
             {
-                PlaybackStatus = "Stopped";
+                RepeatMode.RepeatOne => "Track",
+                RepeatMode.RepeatAll => "Playlist",
+                _ => "None"
+            };
+            set
+            {
+                Player.Queue.RepeatMode = value switch
+                {
+                    "None" => RepeatMode.None,
+                    "Track" => RepeatMode.RepeatOne,
+                    "Playlist" => RepeatMode.RepeatAll,
+                    _ => throw new ArgumentException("Invalid loop status.")
+                };
+                viewModel.MainWindow.UpdateIconStates();
+                SyncProperties();
+            }
+        }
+
+        public bool Shuffle
+        {
+            get => Player.Queue.Shuffle;
+            set
+            {
+                if (value == Shuffle) return;
+                viewModel.ToggleShuffle();
+                SyncProperties();
+            }
+        }
+
+        public double Volume
+        {
+            get => viewModel.Volume;
+            set
+            {
+                if (!double.IsFinite(value)) throw new ArgumentException("Invalid volume.");
+                viewModel.Volume = Math.Clamp(value, 0, 1);
+                SyncProperties();
+            }
+        }
+
+        private void SyncProperties(object? sender = null, EventArgs? e = null)
+        {
+            if (lastShuffle != Shuffle)
+            {
+                lastShuffle = Shuffle;
+                Connection.EmitPropertyChanged(Path, this, PlayerProperty.Shuffle);
+            }
+            if (lastLoopStatus != LoopStatus)
+            {
+                lastLoopStatus = LoopStatus;
+                Connection.EmitPropertyChanged(Path, this, PlayerProperty.LoopStatus);
+            }
+            if (lastVolume != Volume)
+            {
+                lastVolume = Volume;
+                Connection.EmitPropertyChanged(Path, this, PlayerProperty.Volume);
+            }
+            if (lastCanSeek != CanSeek)
+            {
+                lastCanSeek = CanSeek;
+                Connection.EmitPropertyChanged(Path, this, PlayerProperty.CanSeek);
+            }
+        }
+
+        public void UpdateMetadata(IMetadataProvider track, Status status, bool emit = true)
+        {
+            if (status == Status.Changing)
+            {
+                currentTrack = null;
                 return;
             }
 
-            Position = (long)(viewModel.CurrentTimeSeconds * 1000000);
-            if (viewModel.Player.Paused) PlaybackStatus = "Paused";
-            else PlaybackStatus = "Playing";
-
-            switch (viewModel.Player.Queue.RepeatMode)
+            // The view model can finish its stop animation after a new track starts.
+            if (status == Status.Stopped && Player.FileLoaded) return;
+            string nextStatus = status switch
             {
-                case RepeatMode.None:
-                    LoopStatus = "None";
-                    break;
-                case RepeatMode.RepeatOne:
-                    LoopStatus = "Track";
-                    break;
-                case RepeatMode.RepeatAll:
-                    LoopStatus = "Playlist";
-                    break;
+                Status.Playing => "Playing",
+                Status.Paused => "Paused",
+                _ => "Stopped"
+            };
+            bool statusChanged = PlaybackStatus != nextStatus;
+            PlaybackStatus = nextStatus;
+
+            IMetadataProvider? nextTrack = nextStatus == "Stopped" ? null : track;
+            if (!ReferenceEquals(currentTrack, nextTrack) || (nextTrack == null && Metadata.Count != 0))
+            {
+                currentTrack = nextTrack;
+                Metadata = nextTrack == null ? new() : CreateMetadata(nextTrack);
+                if (emit) Connection.EmitPropertyChanged(Path, this, PlayerProperty.Metadata);
             }
-
-            Shuffle = viewModel.Player.Queue.Shuffle;
+            if (emit && statusChanged)
+                Connection.EmitPropertyChanged(Path, this, PlayerProperty.PlaybackStatus);
+            if (emit) SyncProperties();
         }
 
-        public async Task<string> AddToDBusAsync()
+        private Dictionary<string, VariantValue> CreateMetadata(IMetadataProvider track)
         {
-            Connection.AddMethodHandler(this);
-            _emitSignals = true;
-            string name = $"{ServiceNamePrefix}.FRESHMusicPlayer.instance{Environment.ProcessId}";
-            await Connection.RequestNameAsync(name);
-            return name;
+            trackId = new ObjectPath($"/org/mpris/MediaPlayer2/Track/{++trackNumber}");
+            var metadata = new Dictionary<string, VariantValue>
+            {
+                ["mpris:trackid"] = trackId,
+                ["mpris:length"] = CanSeek ? Player.TotalTime.Ticks / 10 : track.Length * 1_000_000L,
+                ["xesam:artist"] = VariantValue.Array(track.Artists ?? []),
+                ["xesam:album"] = track.Album ?? "",
+                ["xesam:title"] = track.Title ?? ""
+            };
+
+            if (track.CoverArt is { Length: > 0 } cover && FindMimeType(cover) is string mime)
+                metadata["mpris:artUrl"] = $"data:{mime};base64,{Convert.ToBase64String(cover)}";
+            return metadata;
         }
 
-        private void EmitPropertyChanged(MediaPlayer2Property property)
+        private static string? FindMimeType(ReadOnlySpan<byte> cover)
         {
-            if (_emitSignals)
-                Connection.EmitPropertyChanged(ObjectPath, this, property);
-        }
-
-        private void EmitPropertyChanged(PlayerProperty property)
-        {
-            if (_emitSignals)
-                Connection.EmitPropertyChanged(ObjectPath, this, property);
+            if (cover.StartsWith("BM"u8)) return "image/bmp";
+            if (cover.StartsWith("GIF8"u8)) return "image/gif";
+            if (cover.StartsWith<byte>([0xff, 0xd8, 0xff])) return "image/jpeg";
+            if (cover.StartsWith<byte>([0x89, 0x50, 0x4e, 0x47])) return "image/png";
+            if (cover.StartsWith("II*\0"u8)) return "image/tiff";
+            return null;
         }
 
         ValueTask IMediaPlayer2Handler.RaiseAsync()
         {
-            Console.WriteLine("Raise requested");
+            if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+            window.Activate();
             return default;
         }
 
         ValueTask IMediaPlayer2Handler.QuitAsync()
         {
-            Console.WriteLine("Quit requested");
-            Environment.Exit(0);
+            Dispatcher.UIThread.Post(window.Close);
             return default;
         }
 
-        ValueTask IPlayerHandler.NextAsync()
+        async ValueTask IPlayerHandler.NextAsync()
         {
-            viewModel.Next();
-            return default;
+            if (!Player.FileLoaded || Player.IsLoading) return;
+            bool paused = Player.Paused;
+            await Player.NextAsync();
+            if (paused && Player.FileLoaded) viewModel.Paused = true;
         }
 
-        ValueTask IPlayerHandler.PreviousAsync()
+        async ValueTask IPlayerHandler.PreviousAsync()
         {
-            viewModel.Previous();
-            return default;
+            if (!Player.FileLoaded || Player.IsLoading || Player.Queue.Position <= 1) return;
+            bool paused = Player.Paused;
+            await Player.PreviousAsync();
+            if (paused && Player.FileLoaded) viewModel.Paused = true;
         }
 
         ValueTask IPlayerHandler.PauseAsync()
         {
-            viewModel.TogglePause();
-            PlaybackStatus = "Paused";
+            if (Player.FileLoaded && !Player.Paused) viewModel.Paused = true;
             return default;
         }
 
         ValueTask IPlayerHandler.PlayPauseAsync()
         {
-            Console.WriteLine("PlayPause requested");
-            PlaybackStatus = PlaybackStatus == "Playing" ? "Paused" : "Playing";
-            return default;
-        }
-
-        async ValueTask IPlayerHandler.StopAsync()
-        {
-            viewModel.Player.Queue.Clear();
-            await viewModel.Player.NextAsync();
-            PlaybackStatus = "Stopped";
-        }
-
-        ValueTask IPlayerHandler.PlayAsync()
-        {
+            if (!Player.FileLoaded) return PlayAsync();
             viewModel.TogglePause();
-            PlaybackStatus = "Playing";
             return default;
+        }
+
+        ValueTask IPlayerHandler.StopAsync()
+        {
+            if (Player.FileLoaded)
+            {
+                Player.Stop();
+                UpdateMetadata(Player.Metadata, Status.Stopped);
+            }
+            return default;
+        }
+
+        ValueTask IPlayerHandler.PlayAsync() => PlayAsync();
+
+        private async ValueTask PlayAsync()
+        {
+            if (Player.FileLoaded)
+            {
+                if (Player.Paused) viewModel.Paused = false;
+                return;
+            }
+
+            if (Player.IsLoading || Player.Queue.Queue.Count == 0) return;
+            // FMP's queue position points at the next track. Restart the stopped one.
+            Player.Queue.Position = Math.Clamp(Player.Queue.Position - 1, 0, Player.Queue.Queue.Count - 1);
+            await Player.PlayAsync();
         }
 
         ValueTask IPlayerHandler.SeekAsync(long offset)
         {
-            Console.WriteLine($"Seek requested: offset={offset}");
-            viewModel.CurrentTimeSeconds += offset;
+            if (!CanSeek) return default;
+            long position = Position;
+            if (offset > Player.TotalTime.Ticks / 10 - position)
+                return ((IPlayerHandler)this).NextAsync();
+
+            SeekTo(Math.Max(0, position + offset));
             return default;
         }
 
         ValueTask IPlayerHandler.SetPositionAsync(ObjectPath trackId, long position)
         {
-            Console.WriteLine($"SetPosition requested: trackId={trackId}, position={position}");
-            viewModel.CurrentTimeSeconds = position;
+            if (CanSeek && currentTrack != null && this.trackId.Equals(trackId) && position >= 0 && position <= Player.TotalTime.Ticks / 10)
+                SeekTo(position);
             return default;
         }
 
-        ValueTask IPlayerHandler.OpenUriAsync(string uri)
+        private void SeekTo(long microseconds)
         {
-            Console.WriteLine($"OpenUri requested: {uri}");
-            return default;
+            Player.CurrentTime = TimeSpan.FromTicks(microseconds * 10);
+            Connection.EmitSeeked(Path, Position);
+        }
+
+        async ValueTask IPlayerHandler.OpenUriAsync(string uri)
+        {
+            if (!Uri.TryCreate(uri, UriKind.Absolute, out var file) || !file.IsFile ||
+                !file.IsLoopback || !File.Exists(file.LocalPath))
+                throw new ArgumentException("Expected an existing local file URI.");
+
+            await Player.PlayAsync(file.LocalPath);
         }
 
         ValueTask IMediaPlayer2Handler.HandleGetPropertyAsync(IMediaPlayer2Handler.GetPropertyContext context)

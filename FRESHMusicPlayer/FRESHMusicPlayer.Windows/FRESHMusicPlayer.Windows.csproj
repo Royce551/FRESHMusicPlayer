@@ -53,6 +53,7 @@
 
   <ItemGroup>
     <Resource Include="icon.ico" />
+    <EmbeddedResource Include="Resources\*_icon.ico" LogicalName="FRESHMusicPlayer.Windows.Platform.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">

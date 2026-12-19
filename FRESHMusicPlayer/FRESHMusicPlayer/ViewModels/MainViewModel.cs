@@ -137,7 +137,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             _ = Dispatcher.UIThread.Invoke(async () =>    // ordering matters, however it can be fire and forget
             {
                 await Player.PlayAsync();
-                Player.Pause();
+                Paused = true;
             });
         }
 
