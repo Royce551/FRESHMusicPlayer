@@ -17,7 +17,7 @@ public sealed class CompositorPageSlide : IPageTransition
 
     public PageSlide.SlideAxis Orientation { get; set; } = PageSlide.SlideAxis.Vertical;
     public Easing SlideInEasing { get; set; } = new ExponentialEaseOut();
-    public Easing SlideOutEasing { get; set; } = new ExponentialEaseIn();
+    public Easing SlideOutEasing { get; set; } = new ExponentialEaseOut();
 
     public async Task Start(Visual? from, Visual? to, bool forward, CancellationToken cancellationToken)
     {

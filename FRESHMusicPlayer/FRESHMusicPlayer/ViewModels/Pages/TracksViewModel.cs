@@ -89,7 +89,7 @@ namespace FRESHMusicPlayer.ViewModels
         public partial int Id { get; set; }
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(CanOpenInTagEditor))]
+        [NotifyPropertyChangedFor(nameof(CanOpenInTagEditor), nameof(Opacity))]
         public partial string Path { get; set; }
 
         [ObservableProperty]
@@ -137,9 +137,8 @@ namespace FRESHMusicPlayer.ViewModels
         [ObservableProperty]
         public partial int Length { get; set; }
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(Opacity))]
-        public partial bool IsMissing { get; set; } = false;
+        // TODO: i want to get this information from the backend, but this logic from fmp12 is ok for now
+        public bool IsMissing => !Path.StartsWith("http") && !File.Exists(Path);
 
         public double Opacity => IsMissing ? 0.6 : 1;
 
@@ -171,9 +170,6 @@ namespace FRESHMusicPlayer.ViewModels
             DiscNumber = track.DiscNumber;
             DiscTotal = track.DiscTotal;
             Length = track.Length;
-
-            // TODO: i want to get this information from the backend, but this logic from fmp12 is ok for now
-            if (!Path.StartsWith("http") && !File.Exists(Path)) IsMissing = true;
         }
 
         public async void Play()

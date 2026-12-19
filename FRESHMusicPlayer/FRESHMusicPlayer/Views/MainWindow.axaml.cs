@@ -228,6 +228,11 @@ public partial class MainWindow : Window
         viewModel.IsDragging = false;
     }
 
+    private void Window_Opened(object? sender, EventArgs e)
+    {
+        Dispatcher.UIThread.Post(async () => await viewModel.PerformAutoImportAsync(), DispatcherPriority.Background);
+    }
+
     private void Window_Closed(object? sender, EventArgs e)
     {
         viewModel.HandleAppClosing();

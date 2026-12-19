@@ -124,8 +124,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         if (Config.Page != Page.Fullscreen) NavigateTo(Config.Page);
         else NavigateTo(Page.Import);
 
-        _ = PerformAutoImportAsync();
-   
         if (initialFiles.Length > 0)
         {
             Player.Queue.Add(initialFiles);
@@ -1170,7 +1168,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     public async Task PerformAutoImportAsync()
     {
-        if (Config.AutoImportPaths.Count > 0)
+        var folders = Config.AutoImportPaths.ToArray();
+        if (folders.Length > 0)
         {
             LoggingHandler.Log("Auto Import: Scanning for new tracks...");
             var notification = new Notification(this)
@@ -1180,20 +1179,9 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
                 Type = NotificationType.Progress,
             };
             Notifications.Add(notification);
-            var filesToImport = new List<string>();
-            var library = Library.GetAllTracks();
             await Task.Run(async () =>
             {
-                foreach (var folder in Config.AutoImportPaths)
-                {
-                    var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-                        .Where(name => CheckIfFileEndsWithAutoImportableFileExtension(name)).ToArray();
-                    foreach (var file in files)
-                    {
-                        if (!library.Select(x => x.Path).Contains(file))
-                            filesToImport.Add(file);
-                    }
-                }
+                var filesToImport = GetNonImportedFiles(folders);
                 if (filesToImport.Count > 0) await Library.ImportAsync(filesToImport);
             });
             Notifications.Remove(notification);
@@ -1222,6 +1210,23 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             autoImportFileWatches.Remove(match);
         }
     }
+
+    private List<string> GetNonImportedFiles(IEnumerable<string> folders)
+    {
+        var knownPaths = Library.GetAllTracks().Select(track => track.Path).ToHashSet();
+        var filesToImport = new List<string>();
+        foreach (var folder in folders)
+        {
+            foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+            {
+                if (CheckIfFileEndsWithAutoImportableFileExtension(file) && knownPaths.Add(file))
+                    filesToImport.Add(file);
+            }
+        }
+
+        return filesToImport;
+    }
+
     private List<FileSystemWatcher> autoImportFileWatches = new();
     public void AddAutoImportFileWatcher(string folder)
     {
@@ -1241,15 +1246,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
                 var attributes = File.GetAttributes(e.FullPath);
                 if (attributes.HasFlag(FileAttributes.Directory))
                 {
-                    var filesToImport = new List<string>();
-                    var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-                                .Where(name => CheckIfFileEndsWithAutoImportableFileExtension(name)).ToArray();
-                    foreach (var file in files)
-                    {
-                        if (!Library.GetAllTracks().Select(x => x.Path).Contains(file))
-                            filesToImport.Add(file);
-                    }
-                    await Library.ImportAsync(filesToImport);
+                    var filesToImport = GetNonImportedFiles([folder]);
+                    if (filesToImport.Count > 0) await Library.ImportAsync(filesToImport);
                 }
                 else
                 {
