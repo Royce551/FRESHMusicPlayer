@@ -156,7 +156,8 @@ public partial class TagEditorViewModel : ViewModelBase
 
     public void RemoveCoverArt()
     {
-        if (SelectedCoverArt is not { } coverArt) return;
+        var coverArt = SelectedCoverArt;
+        if (coverArt is null) return;
 
         var index = CoverArts.IndexOf(coverArt);
         CoverArts.RemoveAt(index);
@@ -171,7 +172,8 @@ public partial class TagEditorViewModel : ViewModelBase
 
     public void ImportCoverArt(byte[] imageData)
     {
-        if (SelectedCoverArt is not { } coverArt) return;
+        var coverArt = SelectedCoverArt;
+        if (coverArt is null) return;
 
         coverArt.ReplacePicture(imageData);
         UnsavedChanges = true;
@@ -192,7 +194,8 @@ public partial class TagEditorViewModel : ViewModelBase
 
     public async Task SaveAsync()
     {
-        if (FilePath is not { } filePath || !UnsavedChanges) return;
+        var filePath = FilePath;
+        if (filePath is null || !UnsavedChanges) return;
 
         if (OperatingSystem.IsWindows() && filePath == MainView.Player.FilePath)
         {
@@ -221,7 +224,7 @@ public partial class TagEditorViewModel : ViewModelBase
         track.EmbeddedPictures.Clear();
         foreach (var coverArt in CoverArts)
         {
-            if (coverArt.Picture.PictureData is { Length: > 0 })
+            if (coverArt.Picture.PictureData is not null && coverArt.Picture.PictureData.Length > 0)
             {
                 track.EmbeddedPictures.Add(coverArt.Picture);
             }
@@ -259,7 +262,7 @@ public partial class CoverArtItem : ObservableObject
         }
     }
 
-    public string Label => Preview is { } preview
+    public string Label => preview is not null
         ? $"{preview.PixelSize.Width}x{preview.PixelSize.Height}\n{Picture.NativeFormat.ToString().ToUpperInvariant()}\n{Picture.PicType}"
         : Resources.TAGEDITOR_NOCOVERART;
 
@@ -271,7 +274,8 @@ public partial class CoverArtItem : ObservableObject
 
     public void LoadPreview()
     {
-        if (Picture.PictureData is not { Length: > 0 } data) return;
+        var data = Picture.PictureData;
+        if (data is null || data.Length == 0) return;
 
         Preview = DecodePreview(data);
     }

@@ -344,9 +344,25 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Border_PointerReleased(object? sender, Avalonia.Input.PointerReleasedEventArgs e)
+    public async Task AnimateToastOutAsync(Handlers.Notification notification)
     {
-        if (sender is Border border) viewModel.Notifications.Remove((border.DataContext as Handlers.Notification)!);
+        var container = ToastItems.ContainerFromItem(notification);
+        if (container is null || !container.IsEffectivelyVisible) return;
+
+        container.IsHitTestVisible = false;
+        container.RenderTransform = new TranslateTransform();
+        var animation = (Animation)Resources["ToastOut"]!;
+        await animation.RunAsync(container);
+    }
+
+    private void Toast_Tapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Control source && source.FindLogicalAncestorOfType<Button>(true) is not null) return;
+        if (sender is Border { DataContext: Handlers.Notification notification })
+        {
+            viewModel.Notifications.Remove(notification);
+            e.Handled = true;
+        }
     }
 
     private void MenuItem_PointerReleased(object? sender, Avalonia.Input.PointerReleasedEventArgs e)

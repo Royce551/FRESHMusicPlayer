@@ -23,7 +23,7 @@
       </ListBox.ItemsPanel>
       <ListBox.ItemTemplate>
         <DataTemplate DataType="vm:DatabaseTrackViewModel">
-          <Grid Classes="TrackRow" RowDefinitions="*,*" ColumnDefinitions="*,Auto" Background="Transparent">
+          <Grid Classes="TrackRow" RowDefinitions="*,*" ColumnDefinitions="*,Auto" Background="Transparent" PointerPressed="Grid_PointerPressed">
             
               <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Title}" FontSize="12" Opacity="{Binding Opacity}"/>
               <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding ArtistAlbumLabel}" FontSize="9" Foreground="{DynamicResource SecondaryTextColor}" Opacity="{Binding Opacity}"/>

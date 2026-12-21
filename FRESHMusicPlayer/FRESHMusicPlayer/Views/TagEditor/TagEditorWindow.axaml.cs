@@ -63,7 +63,9 @@ public partial class TagEditorWindow : Window
         {
             Title = Properties.Resources.TAGEDITOR_OPEN_AUDIO_FILE
         });
-        if (files.Count > 0 && files[0].TryGetLocalPath() is { } filePath)
+        if (files.Count == 0) return;
+        var filePath = files[0].TryGetLocalPath();
+        if (filePath is not null)
         {
             ViewModel.OpenFile(filePath);
         }

@@ -224,7 +224,8 @@ namespace FRESHMusicPlayer.Handlers
 
                 var track = tracks[0];
                 var metadata = (await BackendManager.CreateAndLoadBackendAndGetMetadataAsync(track.Path)).metadata;
-                if (metadata?.CoverArt is not { Length: > 0 } coverArt) return;
+                var coverArt = metadata?.CoverArt;
+                if (coverArt is null || coverArt.Length == 0) return;
 
                 using var imageStream = new MemoryStream(coverArt);
                 using var thumbnail = Bitmap.DecodeToWidth(imageStream, 48);

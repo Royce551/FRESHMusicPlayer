@@ -241,7 +241,11 @@ namespace FRESHMusicPlayer.Linux.Platform
                 ["xesam:title"] = track.Title ?? ""
             };
 
-            if (track.CoverArt is { Length: > 0 } cover && FindMimeType(cover) is string mime)
+            var cover = track.CoverArt;
+            if (cover is null || cover.Length == 0) return metadata;
+
+            var mime = FindMimeType(cover);
+            if (mime is not null)
                 metadata["mpris:artUrl"] = $"data:{mime};base64,{Convert.ToBase64String(cover)}";
             return metadata;
         }

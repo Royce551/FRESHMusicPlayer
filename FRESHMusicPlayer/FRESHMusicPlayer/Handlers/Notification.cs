@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FRESHMusicPlayer.ViewModels;
 using System;
@@ -32,7 +33,10 @@ namespace FRESHMusicPlayer.Handlers
 
         public TimeSpan? ToastDisplayTime { get; set; } = null;
 
+        public DispatcherTimer? ToastTimer { get; set; }
+
         private readonly MainViewModel viewModel;
+
         public Notification(MainViewModel viewModel)
         {
             this.viewModel = viewModel;

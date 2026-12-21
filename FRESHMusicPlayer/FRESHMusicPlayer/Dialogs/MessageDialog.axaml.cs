@@ -31,7 +31,7 @@ public partial class MessageDialog : Window
             DefaultButton.Cancel => CancelButton,
             _ => null
         };
-        if (button is { IsVisible: true })
+        if (button is not null && button.IsVisible)
         {
             button.IsDefault = true;
             button.Classes.Add("controlcolored");

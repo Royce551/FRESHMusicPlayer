@@ -29,4 +29,12 @@ public partial class SearchView : UserControl
             track.FirstOrDefault()?.Play();
         }
     }
+
+    private void Grid_PointerPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        if (sender is Grid grid && grid.DataContext is DatabaseTrackViewModel trackViewModel)
+        {
+            if (e.ClickCount >= 2) trackViewModel.Play();
+        }
+    }
 }

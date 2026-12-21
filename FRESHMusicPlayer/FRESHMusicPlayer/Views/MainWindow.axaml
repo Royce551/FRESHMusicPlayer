@@ -20,6 +20,14 @@
     <vm:MainViewModel />
   </Design.DataContext>
   <Window.Resources>
+    <Animation x:Key="ToastOut" x:SetterTargetType="Control" Duration="0:0:0.150" Easing="ExponentialEaseOut" FillMode="Forward">
+      <KeyFrame Cue="0%">
+        <Setter Property="TranslateTransform.X" Value="0"/>
+      </KeyFrame>
+      <KeyFrame Cue="100%">
+        <Setter Property="TranslateTransform.X" Value="250"/>
+      </KeyFrame>
+    </Animation>
     <Animation x:Key="RightSidePaneIn450" x:SetterTargetType="ContentControl" Duration="0:0:.150" Easing="ExponentialEaseOut" FillMode="Forward">
       <KeyFrame Cue="0%">
         <Setter Property="Margin" Value="0, 0, -450, 0"/>
@@ -198,33 +206,6 @@
         </Panel>
       </Panel>
       
-    <ListBox DockPanel.Dock="Top" Width="250" HorizontalAlignment="Right" Margin="10" BorderBrush="Transparent" ItemsSource="{Binding ActiveToastNotifications}" IsVisible="{Binding ShowToastNotifications}" MaxHeight="500">
-		<ListBox.DataTemplates>
-			<DataTemplate DataType="handlers:Notification">
-                <Border CornerRadius="2" BorderThickness="1" BorderBrush="{Binding BorderColor}" Background="{DynamicResource ForegroundColor}" Padding="5" PointerReleased="Border_PointerReleased">
-					<StackPanel Spacing="5">
-					    <TextBlock Text="{Binding ContentText}" TextWrapping="Wrap"/>
-                        <Button Command="{Binding NotificationButton}" Content="{Binding ButtonText}" IsVisible="{Binding IsNotificationButtonVisible}"/>
-                    </StackPanel>
-                     <Border.Styles>
-					<Style Selector="Border">
-						<Style.Animations>
-							<Animation Duration="0:0:.5" Easing="ExponentialEaseOut">
-								<KeyFrame Cue="0%">
-                                    <Setter Property="Opacity" Value="0"/>
-                                </KeyFrame>
-                                <KeyFrame Cue="100%">
-                                    <Setter Property="Opacity" Value="1"/>
-                                </KeyFrame>
-                            </Animation>
-                        </Style.Animations>
-                    </Style>
-                </Border.Styles>
-                </Border>
-            </DataTemplate>
-        </ListBox.DataTemplates>
-    </ListBox>
-
       <DockPanel x:Name="ControlBar" DockPanel.Dock="Bottom" Height="84" Background="{DynamicResource ForegroundColor}" DragDrop.Drop="DockPanel_Drop">
           <AdornerLayer.Adorner>
 		    <Panel x:Name="DropPrompt" IsVisible="{Binding ShowDragDropOverlay}" IsHitTestVisible="False">
@@ -360,6 +341,44 @@
           </DockPanel>
         </Grid>
       </DockPanel>
+
+      <ListBox x:Name="ToastItems" DockPanel.Dock="Top" HorizontalAlignment="Right" Width="250" VerticalAlignment="Top"
+               Margin="10" BorderBrush="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               IsVisible="{Binding ShowToastNotifications}" ItemsSource="{Binding ActiveToastNotifications}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="5"/>
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="handlers:Notification">
+              <Border Classes="toast" CornerRadius="2" BorderThickness="1" BorderBrush="{Binding BorderColor}"
+                      Background="{DynamicResource ForegroundColor}" Padding="5" Tapped="Toast_Tapped">
+                <Border.RenderTransform>
+                  <TranslateTransform/>
+                </Border.RenderTransform>
+                <Border.Styles>
+                  <Style Selector="Border.toast">
+                    <Style.Animations>
+                      <Animation Duration="0:0:0.150" Easing="ExponentialEaseOut">
+                        <KeyFrame Cue="0%">
+                          <Setter Property="TranslateTransform.X" Value="250"/>
+                        </KeyFrame>
+                        <KeyFrame Cue="100%">
+                          <Setter Property="TranslateTransform.X" Value="0"/>
+                        </KeyFrame>
+                      </Animation>
+                    </Style.Animations>
+                  </Style>
+                </Border.Styles>
+                <StackPanel Spacing="5">
+                  <TextBlock Text="{Binding ContentText}" TextWrapping="Wrap"/>
+                  <Button Command="{Binding NotificationButton}" Content="{Binding ButtonText}" IsVisible="{Binding IsNotificationButtonVisible}"/>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+      </ListBox>
     </DockPanel>
 
     <DockPanel ZIndex="0" Margin="{Binding MainContentMargin}">

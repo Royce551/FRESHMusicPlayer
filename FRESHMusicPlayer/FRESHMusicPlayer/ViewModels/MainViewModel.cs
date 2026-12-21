@@ -179,34 +179,56 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     public ObservableCollection<Notification> ActiveToastNotifications { get; private set; } = new();
     public bool ShowToastNotifications => SidePaneView is not NotificationsViewModel;
 
-    private async void Notifications_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    private void Notifications_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         OnPropertyChanged(nameof(NotificationsNotEmpty));
         OnPropertyChanged(nameof(CurrentNotificationStatusBarText));
 
-        if (e.Action == NotifyCollectionChangedAction.Add)
+        if (e.Action == NotifyCollectionChangedAction.Move) return;
+        if (e.Action == NotifyCollectionChangedAction.Reset)
         {
-            foreach (var notif in e.NewItems!.OfType<Notification>())
-            {
-                if (notif.DisplayAsToast)
-                {
-                    ActiveToastNotifications.Add(notif);
-                    if (notif.ToastDisplayTime != null)
-                    {
-                        await Task.Delay(notif.ToastDisplayTime.Value);
-                        ActiveToastNotifications.Remove(notif);
-                        if (notif.IsTransient) Notifications.Remove(notif);
-                    }
-                }
-            }
+            foreach (var notification in ActiveToastNotifications.ToArray())
+                _ = HideToastAsync(notification);
+            return;
         }
-        else if (e.Action == NotifyCollectionChangedAction.Remove)
+
+        if (e.OldItems is not null)
         {
-            foreach (var notif in e.OldItems!.OfType<Notification>())
-            {
-                ActiveToastNotifications.Remove(notif);
-            }
+            foreach (Notification notification in e.OldItems)
+                _ = HideToastAsync(notification);
         }
+
+        if (e.NewItems is not null)
+        {
+            foreach (Notification notification in e.NewItems)
+                ShowToast(notification);
+        }
+    }
+
+    private void ShowToast(Notification notification)
+    {
+        if (!notification.DisplayAsToast) return;
+
+        ActiveToastNotifications.Add(notification);
+        if (notification.ToastDisplayTime is null) return;
+
+        notification.ToastTimer = new DispatcherTimer { Interval = notification.ToastDisplayTime.Value };
+        notification.ToastTimer.Tick += (_, _) =>
+        {
+            if (notification.IsTransient) Notifications.Remove(notification);
+            else _ = HideToastAsync(notification);
+        };
+        notification.ToastTimer.Start();
+    }
+
+    private async Task HideToastAsync(Notification notification)
+    {
+        if (!ActiveToastNotifications.Contains(notification)) return;
+
+        notification.ToastTimer?.Stop();
+        notification.ToastTimer = null;
+        if (ShowToastNotifications) await MainWindow.AnimateToastOutAsync(notification);
+        ActiveToastNotifications.Remove(notification);
     }
 
     private void ProgressTimer_Tick(object? sender, EventArgs e) => ProgressTick();
