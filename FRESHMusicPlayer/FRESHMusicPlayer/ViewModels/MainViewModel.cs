@@ -177,7 +177,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     public string? CurrentNotificationStatusBarText => Notifications.FirstOrDefault(x => !string.IsNullOrEmpty(x.StatusBarText))?.StatusBarText ?? null;
 
     public ObservableCollection<Notification> ActiveToastNotifications { get; private set; } = new();
-    public bool ShowToastNotifications => SidePaneView is not NotificationsViewModel;
+    public bool ShowToastNotifications => SidePaneView is not NotificationsView;
 
     private void Notifications_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -442,9 +442,12 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MainContentMargin))]
+    [NotifyPropertyChangedFor(nameof(SidePanePadding))]
     public partial bool IsContentFullscreen { get; set; } = false;
 
-    public Thickness MainContentMargin => IsContentFullscreen ? new(0) : new(0, 27, 0, 84);
+    private static readonly Thickness controlsMargin = new(0, 27, 0, 84);
+    public Thickness MainContentMargin => IsContentFullscreen ? default : controlsMargin;
+    public Thickness SidePanePadding => IsContentFullscreen && !AreControlsHidden ? controlsMargin : default;
 
     private bool areControlsHidden = false;
     public bool AreControlsHidden => areControlsHidden;
@@ -454,6 +457,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         if (animate && areControlsHidden == !show) return false;
 
         areControlsHidden = !show;
+        OnPropertyChanged(nameof(SidePanePadding));
         _ = MainWindow.AnimateControlsAsync(show, animate);
         return true;
     }
@@ -906,6 +910,15 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     private Dictionary<Page, (ViewModelBase vm, Control pg)> viewModelCache = new();
     public void NavigateTo(Page pageType, object? args = null, bool skipCache = false)
     {
+        if (selectedViewModel is FullscreenViewModel)
+        {
+            // Keep Back one step away from the page that opened fullscreen.
+            if (pageType == Page.Fullscreen) return;
+
+            _ = OpenSidePaneAsync("FRESHMusicPlayer.FullscreenTab", 750, onLeft: true, libraryPage: CreatePageViewModel(pageType, args));
+            return;
+        }
+
         if (!skipCache && viewModelCache.TryGetValue(pageType, out var cachedPage) && ReferenceEquals(selectedViewModel, cachedPage.vm)) return;
 
         ShowPage(pageType, args, skipCache);
@@ -913,8 +926,44 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         forwardLog.Clear();
     }
 
+    private static ViewModelBase CreatePageViewModel(Page pageType, object? args) => pageType switch
+    {
+        Page.Tracks => new TracksViewModel(),
+        Page.Artists => new ArtistsViewModel(args as string),
+        Page.Albums => new AlbumsViewModel(args as string),
+        Page.Import => new ImportViewModel(),
+        Page.Playlists => new PlaylistsViewModel(),
+        Page.Fullscreen => new FullscreenViewModel(),
+        _ => throw new InvalidOperationException()
+    };
+
+    private static Control CreateView(ViewModelBase page)
+    {
+        Control view = page switch
+        {
+            TracksViewModel => new TracksView(),
+            ArtistsViewModel => new ArtistsView(),
+            AlbumsViewModel => new AlbumsView(),
+            ImportViewModel => new ImportView(),
+            PlaylistsViewModel => new PlaylistsView(),
+            FullscreenViewModel => new FullscreenView(),
+            QueueViewModel => new QueueView(),
+            SettingsViewModel => new SettingsView(),
+            TrackInfoViewModel => new TrackInfoView(),
+            LyricsViewModel => new LyricsView(),
+            NotificationsViewModel => new NotificationsView(),
+            SearchViewModel => new SearchView(),
+            _ => new ContentControl()
+        };
+        view.DataContext = page;
+        return view;
+    }
+
     private void ShowPage(Page pageType, object? args, bool skipCache)
     {
+        if (selectedViewModel is FullscreenViewModel && currentSidePanePath == "FRESHMusicPlayer.FullscreenTab")
+            _ = CloseSidePaneAsync();
+
         ViewModelBase page;
         Control view;
 
@@ -932,27 +981,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         }
         else
         {
-            page = pageType switch
-            {
-                Page.Tracks => new TracksViewModel(),
-                Page.Artists => new ArtistsViewModel(args as string),
-                Page.Albums => new AlbumsViewModel(args as string),
-                Page.Import => new ImportViewModel(),
-                Page.Playlists => new PlaylistsViewModel(),
-                Page.Fullscreen => new FullscreenViewModel(),
-                _ => throw new InvalidOperationException()
-            };
-            view = page switch
-            {
-                TracksViewModel => new TracksView(),
-                ArtistsViewModel => new ArtistsView(),
-                AlbumsViewModel => new AlbumsView(),
-                ImportViewModel => new ImportView(),
-                PlaylistsViewModel => new PlaylistsView(),
-                FullscreenViewModel => new FullscreenView(),
-                _ => throw new InvalidOperationException()
-            };
-            view.DataContext = page;
+            page = CreatePageViewModel(pageType, args);
+            view = CreateView(page);
 
             if (!skipCache) viewModelCache[pageType] = (page, view);
             page.MainView = this;
@@ -994,39 +1024,32 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowToastNotifications))]
-    public partial ViewModelBase? SidePaneView { get; set; }
+    public partial Control? SidePaneView { get; set; }
 
     [ObservableProperty]
     public partial double SidePanelWidth { get; set; }
 
     private string? currentSidePanePath = null;
 
-    public async Task OpenSidePaneAsync(string? path, double width, bool onLeft = false)
+    public async Task OpenSidePaneAsync(string? path, double width, bool onLeft = false, ViewModelBase? libraryPage = null)
     {
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopLifetime && desktopLifetime.MainWindow != null)
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopLifetime && desktopLifetime.MainWindow is not null)
         {
-            if (currentSidePanePath != null)
+            if (currentSidePanePath is not null)
             {
-                if (path == currentSidePanePath || path is null)
-                {
-                    await MainWindow.AnimateSidePaneOutAsync();
-                    SidePaneView?.OnNavigatingAway();
-                    currentSidePanePath = null;
-                    SidePaneView = null;
-                    return;
-                }
-                else
-                {
-                    await MainWindow.AnimateSidePaneOutAsync();
-                    SidePaneView?.OnNavigatingAway();
-                    currentSidePanePath = null;
-                    SidePaneView = null;
-                }
+                bool toggleOff = path == currentSidePanePath && libraryPage is null;
+                await MainWindow.AnimateSidePaneOutAsync();
+                if (SidePaneView?.DataContext is ViewModelBase previousPane)
+                    previousPane.OnNavigatingAway();
+                currentSidePanePath = null;
+                SidePaneView = null;
+                if (toggleOff) return;
             }
 
+            if (path is null) return;
             currentSidePanePath = path;
 
-            SidePaneView = path switch
+            ViewModelBase pane = libraryPage ?? path switch
             {
                 "FRESHMusicPlayer.Queue" => new QueueViewModel(),
                 "FRESHMusicPlayer.Settings" => new SettingsViewModel(this),
@@ -1036,8 +1059,9 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
                 "FRESHMusicPlayer.Search" => new SearchViewModel(),
                 _ => new ViewModelBase()
             };
-            SidePaneView.MainView = this;
-            SidePaneView.AfterPageLoaded();
+            pane.MainView = this;
+            SidePaneView = CreateView(pane);
+            pane.AfterPageLoaded();
 
             SidePanelWidth = width;
             await MainWindow.AnimateSidePaneInAsync(width, onLeft);

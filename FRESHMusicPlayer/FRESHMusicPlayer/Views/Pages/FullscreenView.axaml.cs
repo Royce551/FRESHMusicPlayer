@@ -88,7 +88,9 @@ public partial class FullscreenView : UserControl
         Cursor = null;
         viewModel.MainView.SetControlsVisibility(true, animate: false);
         viewModel.MainView.IsContentFullscreen = false;
-        viewModel.MainView.MainWindow.WindowState = previousWindowState;
+        window.WindowState = previousWindowState == WindowState.FullScreen
+            ? WindowState.Normal
+            : previousWindowState;
     }
 
     private Point? lastMouseMovePosition = null;

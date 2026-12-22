@@ -60,6 +60,22 @@
         <Setter Property="Margin" Value="0, 0, 0, 0"/>
       </KeyFrame>
     </Animation>
+    <Animation x:Key="LeftSidePaneIn750" x:SetterTargetType="ContentControl" Duration="0:0:.150" Easing="ExponentialEaseOut" FillMode="Forward">
+      <KeyFrame Cue="0%">
+        <Setter Property="Margin" Value="-750,0,0,0"/>
+      </KeyFrame>
+      <KeyFrame Cue="100%">
+        <Setter Property="Margin" Value="0"/>
+      </KeyFrame>
+    </Animation>
+    <Animation x:Key="LeftSidePaneOut750" x:SetterTargetType="ContentControl" Duration="0:0:.150" Easing="ExponentialEaseOut" FillMode="Forward">
+      <KeyFrame Cue="0%">
+        <Setter Property="Margin" Value="0"/>
+      </KeyFrame>
+      <KeyFrame Cue="100%">
+        <Setter Property="Margin" Value="-750,0,0,0"/>
+      </KeyFrame>
+    </Animation>
     <Animation x:Key="LeftSidePaneIn250" x:SetterTargetType="ContentControl" Duration="0:0:.150" Easing="ExponentialEaseOut" FillMode="Forward">
       <KeyFrame Cue="0%">
         <Setter Property="Margin" Value="-250, 0, 0, 0"/>
@@ -382,7 +398,8 @@
     </DockPanel>
 
     <DockPanel ZIndex="0" Margin="{Binding MainContentMargin}">
-      <ContentControl x:Name="SidePaneControl" DockPanel.Dock="Right" Width="{Binding SidePanelWidth}" Content="{Binding SidePaneView}" Background="AliceBlue"/>
+      <ContentControl x:Name="SidePaneControl" DockPanel.Dock="Right" Width="{Binding SidePanelWidth}"
+                      Padding="{Binding SidePanePadding}" Content="{Binding SidePaneView}"/>
 
       <TransitioningContentControl Content="{Binding SelectedView}" ClipToBounds="True">
         <TransitioningContentControl.PageTransition>

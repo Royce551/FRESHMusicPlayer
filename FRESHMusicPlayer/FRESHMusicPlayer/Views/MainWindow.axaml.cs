@@ -86,51 +86,21 @@ public partial class MainWindow : Window
         }
     }
 
-    string? previousAnimation;
     public async Task AnimateSidePaneInAsync(double width, bool onLeft = false)
     {
-        // TODO: Adjust animation based on width
+        // TODO: Left: 250 and 750, Right: 300 and 450. This is kind of scuffed.
+        var dock = onLeft ? Dock.Left : Dock.Right;
+        DockPanel.SetDock(SidePaneControl, dock);
         SidePaneControl.Width = width;
-        Animation animation;
-        if (onLeft)
-        {
-            DockPanel.SetDock(SidePaneControl, Dock.Left);
-            animation = (Animation?)Resources["LeftSidePaneIn250"]!;
-            previousAnimation = "LeftSidePaneIn250";
-        }
-        else
-        {
-            DockPanel.SetDock(SidePaneControl, Dock.Right);
-            if (width == 450)
-            {
-                animation = (Animation?)Resources["RightSidePaneIn450"]!;
-                previousAnimation = "RightSidePaneIn450";
-            }
-            else
-            {
-                animation = (Animation?)Resources["RightSidePaneIn300"]!;
-                previousAnimation = "RightSidePaneIn300";
-            }
-        }
+
+        var animation = (Animation)Resources[$"{dock}SidePaneIn{width}"]!;
         await animation.RunAsync(SidePaneControl);
     }
 
     public async Task AnimateSidePaneOutAsync()
     {
-        Animation animation;
-        switch (previousAnimation)
-        {
-            case "LeftSidePaneIn250":
-                animation = (Animation?)Resources["LeftSidePaneOut250"]!;
-                break;
-            case "RightSidePaneIn450":
-                animation = (Animation?)Resources["RightSidePaneOut450"]!;
-                break;
-            case "RightSidePaneIn300":
-            default:
-                animation = (Animation?)Resources["RightSidePaneOut300"]!;
-                break;
-        }
+        var dock = DockPanel.GetDock(SidePaneControl);
+        var animation = (Animation)Resources[$"{dock}SidePaneOut{SidePaneControl.Width}"]!;
         await animation.RunAsync(SidePaneControl);
     }
 
