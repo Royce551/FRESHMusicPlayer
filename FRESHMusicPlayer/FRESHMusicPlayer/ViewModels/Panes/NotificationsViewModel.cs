@@ -21,7 +21,8 @@ namespace FRESHMusicPlayer.ViewModels
 
         private async void Notifications_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
-            if (MainView.Notifications.Count <= 0) await MainView.OpenSidePaneAsync("FRESHMusicPlayer.Notifications", 300);
+            if (MainView.Notifications.Count == 0 && MainView.SidePaneView?.DataContext == this)
+                await MainView.CloseSidePaneAsync();
         }
 
         public void ClearAllNotifications()

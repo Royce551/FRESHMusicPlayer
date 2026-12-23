@@ -1035,7 +1035,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     {
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopLifetime && desktopLifetime.MainWindow is not null)
         {
-            if (currentSidePanePath is not null)
+            bool openInWindow = IsShiftHeld && path is not null;
+            if (!openInWindow && currentSidePanePath is not null)
             {
                 bool toggleOff = path == currentSidePanePath && libraryPage is null;
                 await MainWindow.AnimateSidePaneOutAsync();
@@ -1047,7 +1048,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             }
 
             if (path is null) return;
-            currentSidePanePath = path;
 
             ViewModelBase pane = libraryPage ?? path switch
             {
@@ -1060,7 +1060,28 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
                 _ => new ViewModelBase()
             };
             pane.MainView = this;
-            SidePaneView = CreateView(pane);
+            var view = CreateView(pane);
+            if (openInWindow)
+            {
+                IsShiftHeld = false;
+                var window = new Window
+                {
+                    Title = WindowName,
+                    Content = view,
+                    Width = 450,
+                    Height = 750,
+                    Topmost = true,
+                    ShowInTaskbar = false,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                window.Closed += (_, _) => pane.OnNavigatingAway();
+                pane.AfterPageLoaded();
+                window.Show(MainWindow);
+                return;
+            }
+
+            currentSidePanePath = path;
+            SidePaneView = view;
             pane.AfterPageLoaded();
 
             SidePanelWidth = width;
