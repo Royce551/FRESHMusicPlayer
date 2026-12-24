@@ -165,11 +165,18 @@ public partial class TagEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanSave));
     }
 
-    public Task OpenDiscogsAsync() =>
-        OpenAlbumIntegrationAsync(new DiscogsIntegration(MainView.HttpClient));
+    public void NewWindow()
+    {
+        var window = new TagEditorWindow(FilePath, MainView);
+        if (MainView is null) window.Show();
+        else window.Show(MainView.MainWindow);
+    }
 
-    public Task OpenMusicBrainzAsync() =>
-        OpenAlbumIntegrationAsync(new MusicBrainzIntegration(MainView.HttpClient));
+    public void Exit() => TagEditorWindow.Close();
+
+    public Task OpenDiscogsAsync() => OpenAlbumIntegrationAsync(new DiscogsIntegration(App.HttpClient));
+
+    public Task OpenMusicBrainzAsync() => OpenAlbumIntegrationAsync(new MusicBrainzIntegration(App.HttpClient));
 
     private async Task OpenAlbumIntegrationAsync(IReleaseIntegration integration)
     {
@@ -302,7 +309,7 @@ public partial class TagEditorViewModel : ViewModelBase
         var filePath = FilePath;
         if (filePath is null || !UnsavedChanges) return;
 
-        if (OperatingSystem.IsWindows() && filePath == MainView.Player.FilePath)
+        if (OperatingSystem.IsWindows() && MainView is not null && filePath == MainView.Player.FilePath)
         {
             SavePending = true;
             StatusMessage = Resources.TAGEDITOR_BACKGROUNDSAVE;
@@ -349,7 +356,7 @@ public partial class TagEditorViewModel : ViewModelBase
         pendingIds = null;
         HasReplayGain = !string.IsNullOrWhiteSpace(TrackGain) || !string.IsNullOrWhiteSpace(AlbumGain);
         UnsavedChanges = false;
-        MainView.Library.Update(filePath, new FileMetadataProvider(filePath));
+        MainView?.Library.Update(filePath, new FileMetadataProvider(filePath));
         StatusMessage = string.Empty;
     }
 }

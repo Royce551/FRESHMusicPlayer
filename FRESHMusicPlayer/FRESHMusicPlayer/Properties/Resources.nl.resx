@@ -680,4 +680,10 @@ Nieuw-toegevoegde nummers zullen niet verschijnen in de artiest- en albumtabblad
   <data name="TAGEDITOR_NORESULTS" xml:space="preserve">
     <value></value>
   </data>
+  <data name="MENUBAR_NEWWINDOW" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="MENUBAR_EXIT" xml:space="preserve">
+    <value></value>
+  </data>
 </root>

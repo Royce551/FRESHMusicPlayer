@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using FRESHMusicPlayer.ViewModels;
 using FRESHMusicPlayer.ViewModels.TagEditor;
 using System;
 using System.IO;
@@ -17,17 +18,24 @@ public partial class TagEditorWindow : Window
         InitializeComponent();
     }
 
+    public TagEditorWindow(string? filePath, MainViewModel? mainView = null) : this()
+    {
+        var viewModel = new TagEditorViewModel(this, filePath);
+        if (mainView is not null) viewModel.MainView = mainView;
+        DataContext = viewModel;
+    }
+
     private TagEditorViewModel ViewModel => (TagEditorViewModel)DataContext!;
 
     private void Window_Opened(object? sender, EventArgs e)
     {
         Opened -= Window_Opened;
-        ViewModel.MainView.Player.SongChanged += Player_SongChanged;
+        ViewModel.MainView?.Player.SongChanged += Player_SongChanged;
     }
 
     private void Window_Closed(object? sender, EventArgs e)
     {
-        ViewModel.MainView.Player.SongChanged -= Player_SongChanged;
+        ViewModel.MainView?.Player.SongChanged -= Player_SongChanged;
         ViewModel.SavePending = false;
         ViewModel.SelectedCoverArt = null;
     }
@@ -69,11 +77,6 @@ public partial class TagEditorWindow : Window
         {
             ViewModel.OpenFile(filePath);
         }
-    }
-
-    private void Close_Click(object? sender, EventArgs e)
-    {
-        Close();
     }
 
     private async void ImportCoverArt_Click(object? sender, RoutedEventArgs e)

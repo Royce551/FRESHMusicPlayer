@@ -1750,6 +1750,18 @@ namespace FRESHMusicPlayer.Properties {
             }
         }
 
+        public static string MENUBAR_NEWWINDOW {
+            get {
+                return ResourceManager.GetString("MENUBAR_NEWWINDOW", resourceCulture);
+            }
+        }
+
+        public static string MENUBAR_EXIT {
+            get {
+                return ResourceManager.GetString("MENUBAR_EXIT", resourceCulture);
+            }
+        }
+
         public static string MENUBAR_TAGSOURCES {
             get {
                 return ResourceManager.GetString("MENUBAR_TAGSOURCES", resourceCulture);

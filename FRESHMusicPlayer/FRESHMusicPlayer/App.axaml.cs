@@ -3,20 +3,26 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using Avalonia.Styling;
 using FRESHMusicPlayer.Handlers;
 using FRESHMusicPlayer.ViewModels;
 using FRESHMusicPlayer.Views;
+using FRESHMusicPlayer.Views.TagEditor;
 using LiteDB;
 using SIADL.Avalonia;
 using System;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Reflection;
 using System.Threading;
 
 namespace FRESHMusicPlayer;
 
 public partial class App : Application
 {
+    public static HttpClient HttpClient { get; } = new();
+
     public static string DataFolderLocation
     {
         get
@@ -41,20 +47,39 @@ public partial class App : Application
         //BindingPlugins.DataValidators.RemoveAt(0);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            string[] initialFiles;
-            if (desktop.Args != null && desktop.Args.Length > 0) initialFiles = [.. desktop.Args.Where(x => x.Contains('.'))];
-            else initialFiles = [];
-
             var config = ConfigurationFile.Read(Path.Combine(DataFolderLocation, "Configuration"));
             config.IsActive = true;
+            UpdateRequestedTheme(config);
             if (config.Language != "automatic") Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo(config.Language);
 
-            var mainWindow = new MainWindow();
-            mainWindow.DataContext = new MainViewModel(mainWindow, initialFiles, config);
-            desktop.MainWindow = mainWindow;
+            HttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"FRESHMusicPlayer/{Assembly.GetEntryAssembly()!.GetName().Version} ( https://github.com/Royce551/FRESHMusicPlayer )");
+
+            var args = desktop.Args ?? [];
+            var initialFiles = args.Where(arg => arg.Contains('.')).ToArray();
+            if (args.Contains("--tageditor"))
+            {
+                desktop.MainWindow = new TagEditorWindow(initialFiles.FirstOrDefault());
+                foreach (var file in initialFiles.Skip(1))
+                    new TagEditorWindow(file).Show();
+            }
+            else
+            {
+                var mainWindow = new MainWindow();
+                mainWindow.DataContext = new MainViewModel(mainWindow, initialFiles, config);
+                desktop.MainWindow = mainWindow;
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    public static void UpdateRequestedTheme(ConfigurationFile config)
+    {
+        if (Current is null) throw new InvalidOperationException();
+
+        if (config.PreferDarkTheme) Current.RequestedThemeVariant = ThemeVariant.Dark;
+        else if (config.PreferLightTheme) Current.RequestedThemeVariant = ThemeVariant.Light;
+        else Current.RequestedThemeVariant = ThemeVariant.Default;
     }
 
     public void ApplyAccentColor(Color primaryColor, Color secondaryColor)

@@ -2,7 +2,6 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
-using FRESHMusicPlayer.ViewModels.TagEditor;
 using FRESHMusicPlayer.Views;
 using FRESHMusicPlayer.Views.TagEditor;
 using SIADL.Avalonia;
@@ -250,11 +249,7 @@ namespace FRESHMusicPlayer.ViewModels
 
         public void OpenInTagEditor()
         {
-            var window = new TagEditorWindow();
-            window.DataContext = new TagEditorViewModel(window, Path)
-            {
-                MainView = ViewModel.MainView
-            };
+            var window = new TagEditorWindow(Path, ViewModel.MainView);
 
             window.Show(ViewModel.MainView.MainWindow);
         }

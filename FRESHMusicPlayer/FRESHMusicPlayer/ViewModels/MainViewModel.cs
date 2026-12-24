@@ -16,7 +16,6 @@ using FRESHMusicPlayer.Utilities;
 using FRESHMusicPlayer.Utilities.ColorQuantization;
 using FRESHMusicPlayer.Views;
 using FRESHMusicPlayer.Views.TagEditor;
-using FRESHMusicPlayer.ViewModels.TagEditor;
 using LiteDB;
 using NReplayGain;
 using SIADL.Avalonia;
@@ -55,7 +54,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     public ConfigurationFile Config { get; private set; } = default!;
 
-    public HttpClient HttpClient { get; private set; }
+    public HttpClient HttpClient => App.HttpClient;
 
     public ObservableCollection<Notification> Notifications { get; private set; } = new ObservableCollection<Notification>();
 
@@ -104,10 +103,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         //}
 
         IsActive = true;
-        UpdateRequestedTheme();
-
-        HttpClient = new HttpClient();
-        HttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"FRESHMusicPlayer/{Assembly.GetEntryAssembly()!.GetName().Version} ( https://github.com/Royce551/FRESHMusicPlayer )");
 
         StartIntegrations();
 
@@ -1118,11 +1113,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     public void OpenTagEditor()
     {
         var filePath = Player.FileLoaded && File.Exists(Player.FilePath) ? Player.FilePath : null;
-        var window = new TagEditorWindow();
-        window.DataContext = new TagEditorViewModel(window, filePath)
-        {
-            MainView = this
-        };
+        var window = new TagEditorWindow(filePath, this);
 
         window.Show(MainWindow);
     }
@@ -1210,7 +1201,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             }
         }
         else if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.PreferDarkTheme) } or { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.PreferLightTheme) })
-            UpdateRequestedTheme();
+            App.UpdateRequestedTheme(Config);
     }
  
     [ObservableProperty]
@@ -1331,14 +1322,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         autoImportFileWatches.Add(autoImportPathWatcher);
     }
 
-    public void UpdateRequestedTheme()
-    {
-        if (App.Current is null) throw new InvalidOperationException();
-
-        if (Config.PreferDarkTheme) App.Current.RequestedThemeVariant = ThemeVariant.Dark;
-        else if (Config.PreferLightTheme) App.Current.RequestedThemeVariant = ThemeVariant.Light;
-        else App.Current.RequestedThemeVariant = ThemeVariant.Default;
-    }
 }
 
 public enum Page

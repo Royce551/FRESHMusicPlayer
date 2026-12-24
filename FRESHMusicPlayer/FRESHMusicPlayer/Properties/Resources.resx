@@ -697,4 +697,10 @@ Newly added tracks won't show in the artists or albums tabs until processing is 
   <data name="TAGEDITOR_NORESULTS" xml:space="preserve">
     <value>No results were found for this album :(</value>
   </data>
+  <data name="MENUBAR_NEWWINDOW" xml:space="preserve">
+    <value>_New Window</value>
+  </data>
+  <data name="MENUBAR_EXIT" xml:space="preserve">
+    <value>_Exit</value>
+  </data>
 </root>
