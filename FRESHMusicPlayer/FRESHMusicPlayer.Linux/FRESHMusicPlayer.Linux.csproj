@@ -12,8 +12,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
-    <PackageReference Include="Avalonia.Wayland" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Wayland" Version="12.2.2" />
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.2" />
     <PackageReference Include="Tmds.DBus.Generator" Version="0.94.2">
       <PrivateAssets>all</PrivateAssets>
@@ -73,7 +73,7 @@
 
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" />
-    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.0" PrivateAssets="All" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.2" PrivateAssets="All" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">

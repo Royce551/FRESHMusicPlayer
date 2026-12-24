@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="ManagedBass" Version="3.0.0" />
   </ItemGroup>
 
@@ -43,7 +43,7 @@
 
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" />
-    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.0" PrivateAssets="All" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.2" PrivateAssets="All" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
