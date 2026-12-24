@@ -36,7 +36,7 @@ using System.Threading.Tasks;
 
 namespace FRESHMusicPlayer.ViewModels;
 
-public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMessage<bool>>
+public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMessage<bool>>, IRecipient<PropertyChangedMessage<double>>
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNavbarVisible))]
@@ -82,7 +82,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         BackendManager.LoadBackend(platformWrapper.GetPlatformAudioBackend(this, mainWindow));
         platformWrapper.SetupFMPCore();
 
-        Player = new Player();
+        Player = new Player { Volume = (float)Volume };
         Player.SongLoading += Player_SongLoading;
         Player.SongChanged += Player_SongChanged;
         Player.SongStopped += Player_SongStopped;
@@ -627,76 +627,42 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         else LoggingHandler.Log("EQ: Not applying");
     }
 
-    private float replayGainAdjustment = 0;
+    private float replayGainAdjustment = 1;
     public void UpdateReplayGain()
     {
-        if (!Config.UseReplayGain)
+        replayGainAdjustment = 1;
+        if (Config.UseReplayGain && Player.Metadata is FileMetadataProvider file)
         {
-            replayGainAdjustment = 1;
-            return;
-        }
-
-        if (Player.Metadata is FileMetadataProvider file)
-        {
-            replayGainAdjustment = 1;
-
-            float albumGain = 0;
-            float albumPeak = 1;
-            bool albumGainIsPresent = false;
-
-            float trackGain = 0;
-            float trackPeak = 1;
-            bool trackGainIsPresent = false;
-
-            var atlTrack = file.ATLTrack;
-            var fields = atlTrack.AdditionalFields;
-            var albumGainField = InterfaceUtils.GetReplayGainField(atlTrack, "replaygain_album_gain");
-            if (fields.TryGetValue(albumGainField, out var albumGainText))
+            var track = file.ATLTrack;
+            float? ReadField(string field)
             {
-                float.TryParse(albumGainText.Replace("dB", string.Empty).Trim(), out albumGain);
-                albumGainIsPresent = true;
+                var key = InterfaceUtils.GetReplayGainField(track, field);
+                if (!track.AdditionalFields.TryGetValue(key, out var text)) return null;
+
+                text = text.Replace("dB", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+
+                if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                    && float.IsFinite(value)) return value;
+                return null;
             }
 
-            var trackGainField = InterfaceUtils.GetReplayGainField(atlTrack, "replaygain_track_gain");
-            if (fields.TryGetValue(trackGainField, out var trackGainText))
+            var byTrack = Config.PerformReplayGainByTrack;
+            var gain = ReadField(byTrack ? "replaygain_track_gain" : "replaygain_album_gain");
+            if (gain is null)
             {
-                float.TryParse(trackGainText.Replace("dB", string.Empty).Trim(), out trackGain);
-                trackGainIsPresent = true;
+                byTrack = !byTrack;
+                gain = ReadField(byTrack ? "replaygain_track_gain" : "replaygain_album_gain");
             }
 
-            var albumPeakField = InterfaceUtils.GetReplayGainField(atlTrack, "replaygain_album_peak");
-            if (fields.TryGetValue(albumPeakField, out var albumPeakText))
+            var peak = 1f;
+            var decibelsToAdjust = (float)Config.ReplayGainFallbackPreAmp;
+            if (gain is not null)
             {
-                float.TryParse(albumPeakText.Trim(), out albumPeak);
+                decibelsToAdjust = gain.Value + (float)Config.ReplayGainPreAmp;
+                var taggedPeak = ReadField(byTrack ? "replaygain_track_peak" : "replaygain_album_peak");
+                if (taggedPeak > 0) peak = taggedPeak.Value;
             }
-
-            var trackPeakField = InterfaceUtils.GetReplayGainField(atlTrack, "replaygain_track_peak");
-            if (fields.TryGetValue(trackPeakField, out var trackPeakText))
-            {
-                float.TryParse(trackPeakText.Trim(), out trackPeak);
-            }
-
-            float decibelsToAdjust = 0;
-            float peak = 0;
-            if (Config.PerformReplayGainByTrack)
-            {
-                decibelsToAdjust = trackGainIsPresent ? trackGain : albumGain;
-                peak = trackPeak;
-            }
-            else if (Config.PerformReplayGainByAlbum)
-            {
-                decibelsToAdjust = albumGainIsPresent ? albumGain : trackGain;
-                peak = albumPeak;
-            }
-
-            if (!trackGainIsPresent && !albumGainIsPresent)
-            {
-                LoggingHandler.Log("ReplayGain: Using fallback adjustment");
-                decibelsToAdjust = (float)Config.ReplayGainFallbackPreAmp;
-                peak = 1;
-            }
-            else decibelsToAdjust += (float)Config.ReplayGainPreAmp;
-
+            else LoggingHandler.Log("ReplayGain: Using fallback adjustment");
             replayGainAdjustment = Math.Min((float)Math.Pow(10, decibelsToAdjust / 20), (1 / peak));
             LoggingHandler.Log($"ReplayGain: Specified adjustment is {decibelsToAdjust}dB and peak is {peak}. Applying adjustment of {replayGainAdjustment}");
         }
@@ -829,8 +795,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
                         return;
                     }
 
-                    var albumGainText = $"{albumGain.GetGain()} dB";
-                    var albumPeakText = $"{albumGain.GetPeak()}";
+                    var albumGainText = FormattableString.Invariant($"{albumGain.GetGain()} dB");
+                    var albumPeakText = albumGain.GetPeak().ToString(CultureInfo.InvariantCulture);
                     foreach (var (track, trackGain, trackPeak) in trackGains)
                     {
                         var trackGainField = InterfaceUtils.GetReplayGainField(track, "replaygain_track_gain");
@@ -839,9 +805,9 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
                         var albumPeakField = InterfaceUtils.GetReplayGainField(track, "replaygain_album_peak");
 
                         var fields = track.AdditionalFields;
-                        var addedTrackGain = fields.TryAdd(trackGainField, $"{trackGain} dB");
+                        var addedTrackGain = fields.TryAdd(trackGainField, FormattableString.Invariant($"{trackGain} dB"));
                         var addedAlbumGain = fields.TryAdd(albumGainField, albumGainText);
-                        var addedTrackPeak = fields.TryAdd(trackPeakField, $"{trackPeak}");
+                        var addedTrackPeak = fields.TryAdd(trackPeakField, trackPeak.ToString(CultureInfo.InvariantCulture));
                         var addedAlbumPeak = fields.TryAdd(albumPeakField, albumPeakText);
                         if (addedTrackGain || addedAlbumGain || addedTrackPeak || addedAlbumPeak)
                         {
@@ -1202,6 +1168,16 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         }
         else if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.PreferDarkTheme) } or { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.PreferLightTheme) })
             App.UpdateRequestedTheme(Config);
+        else if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.UseReplayGain)
+            or nameof(ConfigurationFile.PerformReplayGainByTrack) or nameof(ConfigurationFile.PerformReplayGainByAlbum) })
+            UpdateReplayGain();
+    }
+
+    public void Receive(PropertyChangedMessage<double> message)
+    {
+        if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.ReplayGainPreAmp)
+            or nameof(ConfigurationFile.ReplayGainFallbackPreAmp) })
+            UpdateReplayGain();
     }
  
     [ObservableProperty]

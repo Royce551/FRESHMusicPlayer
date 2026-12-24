@@ -53,18 +53,23 @@ namespace FRESHMusicPlayer.Handlers
         public partial string? LastFMToken { get; set; } = null;
 
         [ObservableProperty]
+        [NotifyPropertyChangedRecipients]
         public partial bool UseReplayGain { get; set; } = true;
 
         [ObservableProperty]
+        [NotifyPropertyChangedRecipients]
         public partial bool PerformReplayGainByTrack { get; set; } = false;
 
         [ObservableProperty]
+        [NotifyPropertyChangedRecipients]
         public partial bool PerformReplayGainByAlbum { get; set; } = true;
 
         [ObservableProperty]
+        [NotifyPropertyChangedRecipients]
         public partial double ReplayGainPreAmp { get; set; } = 0;
 
         [ObservableProperty]
+        [NotifyPropertyChangedRecipients]
         public partial double ReplayGainFallbackPreAmp { get; set; } = -8.5;
 
         [ObservableProperty]

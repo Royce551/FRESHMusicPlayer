@@ -13,11 +13,11 @@
         <NativeMenu>
             <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_FILE}">
                 <NativeMenu>
-                    <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_NEWWINDOW}" Command="{Binding NewWindow}"/>
+                    <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_NEWWINDOW}" Click="NewWindow_Click"/>
                     <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_OPEN}" Click="OpenFile_Click" IsEnabled="{Binding CanOpen}"/>
                     <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_SAVE}" Click="SaveMenu_Click" IsEnabled="{Binding CanSave}"/>
                     <NativeMenuItemSeparator/>
-                    <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_EXIT}" Command="{Binding Exit}"/>
+                    <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_EXIT}" Click="Exit_Click"/>
                 </NativeMenu>
             </NativeMenuItem>
             <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_TAGSOURCES}" IsEnabled="{Binding CanEditTags}">

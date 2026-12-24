@@ -65,6 +65,18 @@ public partial class TagEditorWindow : Window
         });
     }
 
+    private void NewWindow_Click(object? sender, EventArgs e)
+    {
+        var window = new TagEditorWindow(ViewModel.FilePath, ViewModel.MainView);
+        if (ViewModel.MainView is null) window.Show();
+        else window.Show(ViewModel.MainView.MainWindow);
+    }
+
+    private void Exit_Click(object? sender, EventArgs e)
+    {
+        Close();
+    }
+
     private async void OpenFile_Click(object? sender, EventArgs e)
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions

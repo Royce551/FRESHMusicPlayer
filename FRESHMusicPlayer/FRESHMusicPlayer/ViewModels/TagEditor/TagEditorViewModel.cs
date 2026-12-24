@@ -165,15 +165,6 @@ public partial class TagEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanSave));
     }
 
-    public void NewWindow()
-    {
-        var window = new TagEditorWindow(FilePath, MainView);
-        if (MainView is null) window.Show();
-        else window.Show(MainView.MainWindow);
-    }
-
-    public void Exit() => TagEditorWindow.Close();
-
     public Task OpenDiscogsAsync() => OpenAlbumIntegrationAsync(new DiscogsIntegration(App.HttpClient));
 
     public Task OpenMusicBrainzAsync() => OpenAlbumIntegrationAsync(new MusicBrainzIntegration(App.HttpClient));
