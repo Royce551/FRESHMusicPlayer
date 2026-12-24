@@ -58,16 +58,6 @@ namespace FRESHMusicPlayer.Handlers
             }
         }
 
-        public override async Task ImportAsync(List<string> tracks)
-        {
-            LoggingHandler.Log($"Importing {string.Join(", ", tracks)}");
-            await base.ImportAsync(tracks);
-            HandleImportUndoNotification([.. tracks]);
-
-            Dispatcher.UIThread.Invoke(() => { if (RaiseLibraryChangedEvents) TracksUpdated?.Invoke(null, tracks); });
-            //if (App.Config.ProcessReplayGainAfterImporting) window.ScanLibraryForReplayGain();
-        }
-
         public override async Task ImportAsync(string[] tracks)
         {
             LoggingHandler.Log($"Importing {string.Join(", ", tracks)}");
@@ -75,16 +65,6 @@ namespace FRESHMusicPlayer.Handlers
             HandleImportUndoNotification(tracks);
 
             Dispatcher.UIThread.Invoke(() => { if (RaiseLibraryChangedEvents) TracksUpdated?.Invoke(null, tracks); });
-            //if (App.Config.ProcessReplayGainAfterImporting) window.ScanLibraryForReplayGain();
-        }
-
-        public override async Task ImportAsync(string path)
-        {
-            //LoggingHandler.Log($"Importing {path}");
-            await base.ImportAsync(path);
-            HandleImportUndoNotification([path]);
-
-            Dispatcher.UIThread.Invoke(() => { if (RaiseLibraryChangedEvents) TracksUpdated?.Invoke(null, [path]); });
         }
 
         public override void Nuke(bool nukePlaylists = true)

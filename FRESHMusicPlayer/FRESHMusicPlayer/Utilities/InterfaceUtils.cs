@@ -38,34 +38,26 @@ namespace FRESHMusicPlayer.Utilities
             if (tracks is null) return;
 
             if (clearqueue) player.Queue.Clear();
-            if (tracks.Any(x => Directory.Exists(x)))
+            if (tracks.Any(Directory.Exists))
             {
+                var paths = new List<string>();
                 foreach (var track in tracks)
                 {
                     if (Directory.Exists(track))
                     {
-                        string[] paths = Directory.EnumerateFiles(tracks[0], "*", SearchOption.AllDirectories)
-                        .Where(name => name.EndsWith(".mp3")
-                        || name.EndsWith(".wav") || name.EndsWith(".m4a") || name.EndsWith(".ogg")
-                        || name.EndsWith(".flac") || name.EndsWith(".aiff")
-                        || name.EndsWith(".wma")
-                        || name.EndsWith(".aac")).ToArray();
-                        if (import) await library.ImportAsync(paths);
-                        if (enqueue) player.Queue.Add(paths);
+                        paths.AddRange(Directory.EnumerateFiles(track, "*", SearchOption.AllDirectories)
+                            .Where(name => name.EndsWith(".mp3")
+                                || name.EndsWith(".wav") || name.EndsWith(".m4a") || name.EndsWith(".ogg")
+                                || name.EndsWith(".flac") || name.EndsWith(".aiff")
+                                || name.EndsWith(".wma") || name.EndsWith(".aac")));
                     }
-                    else
-                    {
-                        if (import) await library.ImportAsync(track);
-                        if (enqueue) player.Queue.Add(track);
-                    }
+                    else paths.Add(track);
                 }
+                tracks = paths.ToArray();
+            }
 
-            }
-            else
-            {
-                if (import) await library.ImportAsync(tracks);
-                if (enqueue) player.Queue.Add(tracks);
-            }
+            if (import) await library.ImportAsync(tracks);
+            if (enqueue) player.Queue.Add(tracks);
         }
     }
 }

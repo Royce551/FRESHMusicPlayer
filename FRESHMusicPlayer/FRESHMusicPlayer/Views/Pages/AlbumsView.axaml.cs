@@ -32,13 +32,11 @@ public partial class AlbumsView : UserControl
 
     private async void DragDrop(object? sender, DragEventArgs e)
     {
-        if (e.DataTransfer.TryGetFiles() != null && viewModel != null)
+        var files = e.DataTransfer.TryGetFiles();
+        if (files is not null && viewModel is not null)
         {
             viewModel.MainView.ShowDragDropOverlay = false;
-            foreach (var item in e.DataTransfer.TryGetFiles()!)
-            {
-                await InterfaceUtils.DoDragDropAsync([.. e.DataTransfer.TryGetFiles()!.Select(x => x.Path.LocalPath)], viewModel.MainView.Player, viewModel.MainView.Library);
-            }
+            await InterfaceUtils.DoDragDropAsync([.. files.Select(x => x.Path.LocalPath)], viewModel.MainView.Player, viewModel.MainView.Library);
         }
     }
 
