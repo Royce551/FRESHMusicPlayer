@@ -250,12 +250,10 @@ namespace FRESHMusicPlayer.ViewModels
 
         public void OpenInTagEditor()
         {
-            var window = new TagEditorWindow
+            var window = new TagEditorWindow();
+            window.DataContext = new TagEditorViewModel(window, Path)
             {
-                DataContext = new TagEditorViewModel(Path)
-                {
-                    MainView = ViewModel.MainView
-                }
+                MainView = ViewModel.MainView
             };
 
             window.Show(ViewModel.MainView.MainWindow);

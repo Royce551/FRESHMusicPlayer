@@ -668,4 +668,16 @@ Nieuw-toegevoegde nummers zullen niet verschijnen in de artiest- en albumtabblad
   <data name="TAGEDITOR_IMPORT" xml:space="preserve">
     <value></value>
   </data>
+  <data name="MENUBAR_TAGSOURCES" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_INTEGRATIONDISAMBIGUATION" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_NOINTERNET" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="TAGEDITOR_NORESULTS" xml:space="preserve">
+    <value></value>
+  </data>
 </root>

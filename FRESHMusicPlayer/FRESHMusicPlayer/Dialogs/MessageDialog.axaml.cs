@@ -6,6 +6,7 @@ namespace FRESHMusicPlayer;
 public partial class MessageDialog : Window
 {
 
+    public bool OK { get; private set; }
     public bool Yes { get; private set; }
     public bool No { get; private set; }
     public bool Cancel { get; private set; }
@@ -15,10 +16,11 @@ public partial class MessageDialog : Window
         InitializeComponent();
     }
 
-    public MessageDialog(string message, bool showYes, bool showNo, bool showCancel,
+    public MessageDialog(string message, bool showOK = false, bool showYes = false, bool showNo = false, bool showCancel = false,
         DefaultButton? defaultButton = null) : this()
     {
         MessageTextBlock.Text = message;
+        OKButton.IsVisible = showOK;
         YesButton.IsVisible = showYes;
         NoButton.IsVisible = showNo;
         CancelButton.IsVisible = showCancel;
@@ -26,6 +28,7 @@ public partial class MessageDialog : Window
 
         var button = defaultButton switch
         {
+            DefaultButton.OK => OKButton,
             DefaultButton.Yes => YesButton,
             DefaultButton.No => NoButton,
             DefaultButton.Cancel => CancelButton,
@@ -37,6 +40,12 @@ public partial class MessageDialog : Window
             button.Classes.Add("controlcolored");
             Opened += (_, _) => button.Focus();
         }
+    }
+
+    private void OK_Click(object? sender, RoutedEventArgs e)
+    {
+        OK = true;
+        Close();
     }
 
     private void Yes_Click(object? sender, RoutedEventArgs e)
@@ -62,5 +71,6 @@ public enum DefaultButton
 {
     Yes,
     No,
-    Cancel
+    Cancel,
+    OK
 }

@@ -1118,12 +1118,10 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     public void OpenTagEditor()
     {
         var filePath = Player.FileLoaded && File.Exists(Player.FilePath) ? Player.FilePath : null;
-        var window = new TagEditorWindow
+        var window = new TagEditorWindow();
+        window.DataContext = new TagEditorViewModel(window, filePath)
         {
-            DataContext = new TagEditorViewModel(filePath)
-            {
-                MainView = this
-            }
+            MainView = this
         };
 
         window.Show(MainWindow);

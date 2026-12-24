@@ -685,4 +685,16 @@ Newly added tracks won't show in the artists or albums tabs until processing is 
   <data name="TAGEDITOR_IMPORT" xml:space="preserve">
     <value>Import</value>
   </data>
+  <data name="MENUBAR_TAGSOURCES" xml:space="preserve">
+    <value>_Tag Sources</value>
+  </data>
+  <data name="TAGEDITOR_INTEGRATIONDISAMBIGUATION" xml:space="preserve">
+    <value>There are multiple search results for this album. Which one do you want?</value>
+  </data>
+  <data name="TAGEDITOR_NOINTERNET" xml:space="preserve">
+    <value>You aren't connected to the internet :(</value>
+  </data>
+  <data name="TAGEDITOR_NORESULTS" xml:space="preserve">
+    <value>No results were found for this album :(</value>
+  </data>
 </root>

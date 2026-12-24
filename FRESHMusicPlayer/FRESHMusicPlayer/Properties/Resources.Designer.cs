@@ -1749,5 +1749,29 @@ namespace FRESHMusicPlayer.Properties {
                 return ResourceManager.GetString("TAGEDITOR_IMPORT", resourceCulture);
             }
         }
+
+        public static string MENUBAR_TAGSOURCES {
+            get {
+                return ResourceManager.GetString("MENUBAR_TAGSOURCES", resourceCulture);
+            }
+        }
+
+        public static string TAGEDITOR_INTEGRATIONDISAMBIGUATION {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_INTEGRATIONDISAMBIGUATION", resourceCulture);
+            }
+        }
+
+        public static string TAGEDITOR_NOINTERNET {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_NOINTERNET", resourceCulture);
+            }
+        }
+
+        public static string TAGEDITOR_NORESULTS {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_NORESULTS", resourceCulture);
+            }
+        }
     }
 }

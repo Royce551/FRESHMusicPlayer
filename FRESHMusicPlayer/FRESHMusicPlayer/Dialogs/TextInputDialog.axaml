@@ -9,7 +9,7 @@
     <Border Padding="10" CornerRadius="2" BorderThickness="1" BorderBrush="{DynamicResource PrimaryTextColor}" Background="{DynamicResource ForegroundColor}">
 		<StackPanel>
 			<TextBlock x:Name="PromptTextBlock"/>
-            <TextBox x:Name="InputTextBox"/>
+            <TextBox x:Name="InputTextBox" FontSize="14"/>
 
             <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
 				<Button Content="{x:Static resx:Resources.DIALOG_OK}" HorizontalAlignment="Right" HotKey="Enter" Click="Button_Click"/>

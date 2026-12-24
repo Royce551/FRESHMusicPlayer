@@ -19,6 +19,12 @@
                     <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_CLOSE}" Click="Close_Click"/>
                 </NativeMenu>
             </NativeMenuItem>
+            <NativeMenuItem Header="{x:Static resx:Resources.MENUBAR_TAGSOURCES}" IsEnabled="{Binding CanEditTags}">
+                <NativeMenu>
+                    <NativeMenuItem Header="Discogs" Command="{Binding OpenDiscogsAsync}"/>
+                    <NativeMenuItem Header="MusicBrainz" Command="{Binding OpenMusicBrainzAsync}"/>
+                </NativeMenu>
+            </NativeMenuItem>
         </NativeMenu>
     </NativeMenu.Menu>
    
@@ -104,6 +110,16 @@
                 <TextBlock Text="{x:Static resx:Resources.LYRICS_UNTIMEDLYRICS}" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
                 <TextBox Text="{Binding UntimedLyrics}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="14"
                          MinHeight="90" Margin="0,5,0,0"/>
+
+                <TextBlock Text="ReplayGain" IsVisible="{Binding HasReplayGain}" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"/>
+                <Grid IsVisible="{Binding HasReplayGain}" ColumnDefinitions="Auto,*,Auto,Auto,*,Auto" ColumnSpacing="10" Margin="0,5,0,0">
+                    <TextBlock Text="{x:Static resx:Resources.TRACKINFO_TRACK}" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="1" Text="{Binding TrackGain}" FontSize="14"/>
+                    <TextBlock Grid.Column="2" Text="dB" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="{x:Static resx:Resources.TRACKINFO_ALBUM}" Margin="40,0,0,0" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="4" Text="{Binding AlbumGain}" FontSize="14"/>
+                    <TextBlock Grid.Column="5" Text="dB" VerticalAlignment="Center"/>
+                </Grid>
             </StackPanel>	
         </ScrollViewer>
     </DockPanel>

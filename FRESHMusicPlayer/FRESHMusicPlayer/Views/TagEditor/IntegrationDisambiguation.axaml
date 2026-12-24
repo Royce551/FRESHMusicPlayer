@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resx="using:FRESHMusicPlayer.Properties"
+        xmlns:vm="using:FRESHMusicPlayer.ViewModels.TagEditor"
+        x:DataType="vm:IntegrationDisambiguationViewModel"
+        Background="{DynamicResource BackgroundColor}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontSize="14"
+        x:Class="FRESHMusicPlayer.Views.TagEditor.IntegrationDisambiguation"
+        Title="{x:Static resx:Resources.TAGEDITOR_WINDOWTITLE}" Width="600" Height="400">
+    <DockPanel>
+        <Panel DockPanel.Dock="Bottom" Background="{DynamicResource ForegroundColor}">
+            <Button Classes="controlcolored" Content="{x:Static resx:Resources.DIALOG_OK}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,5" FontSize="14" Click="OKButton_Click"/>
+        </Panel>
+        <TextBlock DockPanel.Dock="Top" Margin="10,10,10,0" FontSize="14" TextWrapping="Wrap" Text="{x:Static resx:Resources.TAGEDITOR_INTEGRATIONDISAMBIGUATION}"/>
+        <ListBox FontSize="14" ItemsSource="{Binding Releases}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" Margin="10" Background="{DynamicResource ForegroundColor}" BorderThickness="0"/>
+    </DockPanel>
+</Window>

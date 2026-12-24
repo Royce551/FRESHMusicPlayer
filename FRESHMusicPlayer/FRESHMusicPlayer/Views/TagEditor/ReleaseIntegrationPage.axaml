@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resx="using:FRESHMusicPlayer.Properties"
+        xmlns:vm="using:FRESHMusicPlayer.ViewModels.TagEditor"
+        x:DataType="vm:ReleaseIntegrationViewModel"
+        Background="{DynamicResource BackgroundColor}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontSize="14"
+        x:Class="FRESHMusicPlayer.Views.TagEditor.ReleaseIntegrationPage"
+        Title="{Binding Album}" Width="600" Height="450">
+    <DockPanel>
+        <Panel DockPanel.Dock="Bottom" Background="{DynamicResource ForegroundColor}">
+            <Button Classes="controlcolored" Content="{x:Static resx:Resources.DIALOG_OK}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Margin="10,5" FontSize="14" Click="OKButton_Click"/>
+        </Panel>
+        <ScrollViewer DockPanel.Dock="Top" MaxHeight="260">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="10" RowSpacing="5" Margin="10,10,10,0">
+                <TextBlock Grid.Row="0" Text="{x:Static resx:Resources.TAGEDITOR_ARTIST}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Artist}" Grid.Row="0" Grid.Column="1" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="1" Text="{x:Static resx:Resources.TRACKINFO_YEAR}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Year}" Grid.Row="1" Grid.Column="1" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="2" Text="{x:Static resx:Resources.TRACKINFO_GENRE}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Genre}" Grid.Row="2" Grid.Column="1" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="3" Text="{x:Static resx:Resources.TRACKINFO_ALBUM}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Album}" Grid.Row="3" Grid.Column="1" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="4" Text="{x:Static resx:Resources.TAGEDITOR_ALBUMARTIST}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding AlbumArtist}" Grid.Row="4" Grid.Column="1" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="5" Text="{x:Static resx:Resources.TAGEDITOR_COMPOSER}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Composer}" Grid.Row="5" Grid.Column="1" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="6" Text="{x:Static resx:Resources.TRACKINFO_TRACK}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Track}" Grid.Row="6" Grid.Column="1" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="7" Text="{x:Static resx:Resources.TRACKINFO_DISC}" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Disc}" Grid.Row="7" Grid.Column="1" FontSize="14" TextWrapping="Wrap"/>
+            </Grid>
+        </ScrollViewer>
+        <Button DockPanel.Dock="Bottom" Theme="{StaticResource LinkButton}" HorizontalAlignment="Left" Foreground="{DynamicResource AccentColorHigh}" Margin="10,0,10,10" Click="Link_Click">
+            <TextBlock Text="{Binding URL}" Foreground="{DynamicResource AccentColorHigh}" TextTrimming="CharacterEllipsis"/>
+        </Button>
+        <ListBox FontSize="14" ItemsSource="{Binding Tracks}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" Margin="10" Background="{DynamicResource ForegroundColor}" BorderThickness="0"/>
+    </DockPanel>
+</Window>
