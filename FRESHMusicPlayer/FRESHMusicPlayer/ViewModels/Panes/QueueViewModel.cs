@@ -18,6 +18,7 @@ namespace FRESHMusicPlayer.ViewModels
             MainView.Player.Queue.QueueChanged += Queue_QueueChanged;
             MainView.Player.SongChanged += Player_SongChanged;
             MainView.Player.SongStopped += Player_SongStopped;
+            MainView.ShuffleOrRepeatChanged += ProgressTimer_Tick;
             MainView.ProgressTimer.Tick += ProgressTimer_Tick;
 
             _ = UpdateQueueAsync();
@@ -30,28 +31,38 @@ namespace FRESHMusicPlayer.ViewModels
             MainView.Player.Queue.QueueChanged -= Queue_QueueChanged;
             MainView.Player.SongChanged -= Player_SongChanged;
             MainView.Player.SongStopped -= Player_SongStopped;
+            MainView.ShuffleOrRepeatChanged -= ProgressTimer_Tick;
             MainView.ProgressTimer.Tick -= ProgressTimer_Tick;
         }
 
         private void ProgressTimer_Tick(object? sender, EventArgs e)
         {
-            if (Tracks is null) return;
+            var player = MainView.Player;
+            if (Tracks is null || !player.FileLoaded || player.Paused || MainView.PauseAfterCurrentTrack || player.Queue.RepeatMode != RepeatMode.None)
+            {
+                EndsAt = null;
+                return;
+            }
 
             var totalLength = new TimeSpan();
             for (int i = 0; i < Tracks.Count; i++)
             {
-                if ((i + 1) < MainView.Player.Queue.Position) continue;
+                if ((i + 1) < player.Queue.Position) continue;
                 var track = Tracks[i];
                 if (i != (Tracks.Count - 1)) totalLength += TimeSpan.FromSeconds(track.Length);
             }
-            totalLength += (MainView.Player.TotalTime - MainView.Player.CurrentTime);
+            totalLength += player.TotalTime - player.CurrentTime;
             EndsAt = string.Format(Properties.Resources.QUEUE_ENDS_AT, DateTime.Now + totalLength);
         }
 
         [ObservableProperty]
         public partial string? EndsAt { get; set; } = null;
 
-        private void Player_SongStopped(object? sender, PlaybackStoppedEventArgs e) => _ = UpdateQueueAsync();
+        private void Player_SongStopped(object? sender, PlaybackStoppedEventArgs e)
+        {
+            EndsAt = null;
+            _ = UpdateQueueAsync();
+        }
 
         private void Player_SongChanged(object? sender, EventArgs e) => _ = UpdateQueueAsync();
 

@@ -131,8 +131,17 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             Player.Queue.Position = Config.PersistenceQueuePosition - 1; // because fmp's queue position is "the track that plays next"
             _ = Dispatcher.UIThread.Invoke(async () =>    // ordering matters, however it can be fire and forget
             {
-                await Player.PlayAsync();
-                Paused = true;
+                var volume = Volume;
+                try
+                {
+                    Volume = 0;
+                    await Player.PlayAsync();
+                    Paused = true;
+                }
+                finally
+                {
+                    Volume = volume;
+                }
             });
         }
 
@@ -277,18 +286,25 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         }
     }
 
+    public event EventHandler? ShuffleOrRepeatChanged;
+
     public void ToggleShuffle()
     {
         Player.Queue.Shuffle = !Player.Queue.Shuffle;
-        MainWindow.UpdateIconStates();
+        ShuffleOrRepeatChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void ToggleRepeat()
     {
-        if (Player.Queue.RepeatMode == RepeatMode.None) Player.Queue.RepeatMode = RepeatMode.RepeatAll;
-        else if (Player.Queue.RepeatMode == RepeatMode.RepeatAll) Player.Queue.RepeatMode = RepeatMode.RepeatOne;
-        else Player.Queue.RepeatMode = RepeatMode.None;
-        MainWindow.UpdateIconStates();
+        if (Player.Queue.RepeatMode == RepeatMode.None) SetRepeatMode(RepeatMode.RepeatAll);
+        else if (Player.Queue.RepeatMode == RepeatMode.RepeatAll) SetRepeatMode(RepeatMode.RepeatOne);
+        else SetRepeatMode(RepeatMode.None);
+    }
+
+    public void SetRepeatMode(RepeatMode mode)
+    {
+        Player.Queue.RepeatMode = mode;
+        ShuffleOrRepeatChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private double volumeBeforeMute;
@@ -592,20 +608,11 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         get => Config.Volume;
         set
         {
-            OnPropertyChanged(nameof(Volume));
             Config.Volume = value;
-
             Player.Volume = (float)value * replayGainAdjustment;
-            //UpdateVolume();
+            OnPropertyChanged(nameof(Volume));
         }
     }
-
-    //private void UpdateVolume()
-    //{
-    //    if (Config.Volume > 0.99) Player.Volume = 1;
-    //    else if (Config.Volume < 0.01) Player.Volume = 0;
-    //    else Player.Volume = (float)(((Math.Pow(Math.E, Math.Log(40) * Config.Volume)) / 40) * 1.066 - 0.02745);
-    //}
 
     public void UpdateEqualizer()
     {

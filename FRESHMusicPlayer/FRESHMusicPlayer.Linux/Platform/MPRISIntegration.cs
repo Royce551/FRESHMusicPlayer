@@ -89,10 +89,15 @@ namespace FRESHMusicPlayer.Linux.Platform
             if (Player.FileLoaded && !Player.IsLoading)
                 UpdateMetadata(Player.Metadata, Player.Paused ? Status.Paused : Status.Playing, emit: false);
 
+            viewModel.ShuffleOrRepeatChanged += SyncShuffleAndRepeat;
             viewModel.ProgressTimer.Tick += SyncProperties;
         }
 
-        public void Dispose() => viewModel.ProgressTimer.Tick -= SyncProperties;
+        public void Dispose()
+        {
+            viewModel.ShuffleOrRepeatChanged -= SyncShuffleAndRepeat;
+            viewModel.ProgressTimer.Tick -= SyncProperties;
+        }
 
         public bool CanQuit => true;
         public bool CanRaise => true;
@@ -140,15 +145,13 @@ namespace FRESHMusicPlayer.Linux.Platform
             };
             set
             {
-                Player.Queue.RepeatMode = value switch
+                viewModel.SetRepeatMode(value switch
                 {
                     "None" => RepeatMode.None,
                     "Track" => RepeatMode.RepeatOne,
                     "Playlist" => RepeatMode.RepeatAll,
                     _ => throw new ArgumentException("Invalid loop status.")
-                };
-                viewModel.MainWindow.UpdateIconStates();
-                SyncProperties();
+                });
             }
         }
 
@@ -159,7 +162,6 @@ namespace FRESHMusicPlayer.Linux.Platform
             {
                 if (value == Shuffle) return;
                 viewModel.ToggleShuffle();
-                SyncProperties();
             }
         }
 
@@ -174,7 +176,7 @@ namespace FRESHMusicPlayer.Linux.Platform
             }
         }
 
-        private void SyncProperties(object? sender = null, EventArgs? e = null)
+        private void SyncShuffleAndRepeat(object? sender, EventArgs e)
         {
             if (lastShuffle != Shuffle)
             {
@@ -186,6 +188,10 @@ namespace FRESHMusicPlayer.Linux.Platform
                 lastLoopStatus = LoopStatus;
                 Connection.EmitPropertyChanged(Path, this, PlayerProperty.LoopStatus);
             }
+        }
+
+        private void SyncProperties(object? sender = null, EventArgs? e = null)
+        {
             if (lastVolume != Volume)
             {
                 lastVolume = Volume;

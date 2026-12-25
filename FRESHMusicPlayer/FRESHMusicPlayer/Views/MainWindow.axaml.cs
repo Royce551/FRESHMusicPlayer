@@ -55,6 +55,11 @@ public partial class MainWindow : Window
             if (TryGetResource("PauseIcon", null, out object? icon)) PlayPauseIcon.Data = (Geometry?)icon;
         }
 
+        UpdateShuffleAndRepeatIcons();
+    }
+
+    private void UpdateShuffleAndRepeatIcons(object? sender = null, EventArgs? e = null)
+    {
         if (viewModel.Player.Queue.Shuffle)
         {
             if (Application.Current!.TryFindResource("AccentGradientColor", ActualThemeVariant, out object? brush))
@@ -200,11 +205,14 @@ public partial class MainWindow : Window
 
     private void Window_Opened(object? sender, EventArgs e)
     {
+        viewModel.ShuffleOrRepeatChanged += UpdateShuffleAndRepeatIcons;
+        UpdateShuffleAndRepeatIcons();
         Dispatcher.UIThread.Post(async () => await viewModel.PerformAutoImportAsync(), DispatcherPriority.Background);
     }
 
     private void Window_Closed(object? sender, EventArgs e)
     {
+        viewModel.ShuffleOrRepeatChanged -= UpdateShuffleAndRepeatIcons;
         viewModel.HandleAppClosing();
     }
 

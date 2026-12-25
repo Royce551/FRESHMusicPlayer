@@ -31,6 +31,7 @@ namespace FRESHMusicPlayer.Windows.Platform
         private readonly MainViewModel viewModel;
         private readonly Window window;
         private readonly IntPtr hWnd;
+        private bool thumbnailButtonsAdded;
         private PlaybackStatus playbackStatus = PlaybackStatus.Closed;
         private TaskbarButtonProgressState taskbarProgressState = TaskbarButtonProgressState.None;
 
@@ -52,6 +53,7 @@ namespace FRESHMusicPlayer.Windows.Platform
             smtc.IsStopEnabled = true;
             smtc.IsPreviousEnabled = true;
             smtc.ButtonPressed += Smtc_ButtonPressed;
+            viewModel.ShuffleOrRepeatChanged += ShuffleOrRepeatChanged;
             viewModel.ProgressTimer.Tick += ProgressTimer_Tick;
             Win32Properties.AddWndProcHookCallback(window, HandleTaskbarMessage);
         }
@@ -63,6 +65,11 @@ namespace FRESHMusicPlayer.Windows.Platform
                 SetTaskbarProgressState(TaskbarButtonProgressState.None);
 
             smtc.PlaybackStatus = (MediaPlaybackStatus)status;
+            if (thumbnailButtonsAdded && status != PlaybackStatus.Changing)
+            {
+                using var playPause = GetPlayPauseIcon();
+                TaskbarList.ThumbBarUpdateButtons(hWnd, [CreateButton(PlayPauseButton, playPause)]);
+            }
 
             if (status == PlaybackStatus.Changing) return;
 
@@ -91,8 +98,10 @@ namespace FRESHMusicPlayer.Windows.Platform
 
         private static readonly uint taskbarButtonCreated = User32.RegisterWindowMessage("TaskbarButtonCreated");
         private const int PreviousButton = 1;
-        private const int PlayPauseButton = 2;
-        private const int NextButton = 3;
+        private const int ShuffleButton = 2;
+        private const int PlayPauseButton = 3;
+        private const int RepeatButton = 4;
+        private const int NextButton = 5;
 
         private IntPtr HandleTaskbarMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
@@ -108,6 +117,12 @@ namespace FRESHMusicPlayer.Windows.Platform
                     case PreviousButton:
                         viewModel.Previous();
                         break;
+                    case ShuffleButton:
+                        viewModel.ToggleShuffle();
+                        break;
+                    case RepeatButton:
+                        viewModel.ToggleRepeat();
+                        break;
                     case PlayPauseButton:
                         viewModel.TogglePause();
                         break;
@@ -122,16 +137,50 @@ namespace FRESHMusicPlayer.Windows.Platform
             return IntPtr.Zero;
         }
 
+        private static THUMBBUTTON CreateButton(uint id, Icon icon) =>
+            new() { dwMask = THUMBBUTTONMASK.THB_ICON, iId = id, hIcon = icon.Handle };
+
+        private Icon GetPlayPauseIcon() => new(typeof(SMTCIntegration),
+            playbackStatus is PlaybackStatus.Playing or PlaybackStatus.Changing ? "pause_icon.ico" : "play_icon.ico");
+
+        private Icon GetShuffleIcon() => new(typeof(SMTCIntegration),
+            viewModel.Player.Queue.Shuffle ? "shuffle_on_icon.ico" : "shuffle_icon.ico");
+
+        private Icon GetRepeatIcon() => new(typeof(SMTCIntegration), viewModel.Player.Queue.RepeatMode switch
+        {
+            RepeatMode.RepeatAll => "repeat_all_icon.ico",
+            RepeatMode.RepeatOne => "repeat_one_icon.ico",
+            _ => "repeat_icon.ico"
+        });
+
         private void AddThumbnailButtons()
         {
             using var previous = new Icon(typeof(SMTCIntegration), "previous_icon.ico");
-            using var play = new Icon(typeof(SMTCIntegration), "play_icon.ico");
+            using var shuffle = GetShuffleIcon();
+            using var playPause = GetPlayPauseIcon();
+            using var repeat = GetRepeatIcon();
             using var next = new Icon(typeof(SMTCIntegration), "next_icon.ico");
             TaskbarList.ThumbBarAddButtons(hWnd,
             [
-                new THUMBBUTTON { dwMask = THUMBBUTTONMASK.THB_ICON, iId = PreviousButton, hIcon = previous.Handle },
-                new THUMBBUTTON { dwMask = THUMBBUTTONMASK.THB_ICON, iId = PlayPauseButton, hIcon = play.Handle },
-                new THUMBBUTTON { dwMask = THUMBBUTTONMASK.THB_ICON, iId = NextButton, hIcon = next.Handle }
+                CreateButton(PreviousButton, previous),
+                CreateButton(ShuffleButton, shuffle),
+                CreateButton(PlayPauseButton, playPause),
+                CreateButton(RepeatButton, repeat),
+                CreateButton(NextButton, next)
+            ]);
+            thumbnailButtonsAdded = true;
+        }
+
+        private void ShuffleOrRepeatChanged(object? sender, EventArgs e)
+        {
+            if (!thumbnailButtonsAdded) return;
+
+            using var shuffle = GetShuffleIcon();
+            using var repeat = GetRepeatIcon();
+            TaskbarList.ThumbBarUpdateButtons(hWnd,
+            [
+                CreateButton(ShuffleButton, shuffle),
+                CreateButton(RepeatButton, repeat)
             ]);
         }
 
@@ -161,6 +210,7 @@ namespace FRESHMusicPlayer.Windows.Platform
         {
             Win32Properties.RemoveWndProcHookCallback(window, HandleTaskbarMessage);
             playbackStatus = PlaybackStatus.Closed;
+            viewModel.ShuffleOrRepeatChanged -= ShuffleOrRepeatChanged;
             viewModel.ProgressTimer.Tick -= ProgressTimer_Tick;
             smtc.ButtonPressed -= Smtc_ButtonPressed;
             SetTaskbarProgressState(TaskbarButtonProgressState.None);
