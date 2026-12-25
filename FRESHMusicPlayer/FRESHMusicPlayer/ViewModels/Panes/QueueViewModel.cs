@@ -44,14 +44,11 @@ namespace FRESHMusicPlayer.ViewModels
                 return;
             }
 
-            var totalLength = new TimeSpan();
-            for (int i = 0; i < Tracks.Count; i++)
+            var totalLength = player.TotalTime - player.CurrentTime;
+            for (var i = player.Queue.Position; i < Tracks.Count; i++)
             {
-                if ((i + 1) < player.Queue.Position) continue;
-                var track = Tracks[i];
-                if (i != (Tracks.Count - 1)) totalLength += TimeSpan.FromSeconds(track.Length);
+                totalLength += TimeSpan.FromSeconds(Tracks[i].Length);
             }
-            totalLength += player.TotalTime - player.CurrentTime;
             EndsAt = string.Format(Properties.Resources.QUEUE_ENDS_AT, DateTime.Now + totalLength);
         }
 
@@ -60,7 +57,7 @@ namespace FRESHMusicPlayer.ViewModels
 
         private void Player_SongStopped(object? sender, PlaybackStoppedEventArgs e)
         {
-            EndsAt = null;
+            if (e.IsEndOfPlayback) EndsAt = null;
             _ = UpdateQueueAsync();
         }
 
