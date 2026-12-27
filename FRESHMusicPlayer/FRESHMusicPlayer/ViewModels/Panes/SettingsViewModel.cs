@@ -110,6 +110,26 @@ namespace FRESHMusicPlayer.ViewModels
             _ = MainView.PerformAutoImportAsync();
         }
 
+        public void ResetSettings()
+        {
+            var config = MainView.Config;
+            MainView.Config = new ConfigurationFile
+            {   // old persistence file information
+                IsActive = true,
+                Volume = config.Volume,
+                Page = config.Page,
+                WindowWidth = config.WindowWidth,
+                WindowHeight = config.WindowHeight,
+                PersistenceQueue = config.PersistenceQueue,
+                PersistenceQueuePosition = config.PersistenceQueuePosition,
+                PersistenceRepeatMode = config.PersistenceRepeatMode,
+                PersistenceShuffle = config.PersistenceShuffle
+            };
+            App.UpdateRequestedTheme(MainView.Config);
+            SelectedLanguageIndex = 0;
+            UpdateAutoImportSection();
+        }
+
         public async void CleanAndUpdateLibrary()
         {
             var tracks = MainView.Library.GetAllTracks().Select(x => x.Path);

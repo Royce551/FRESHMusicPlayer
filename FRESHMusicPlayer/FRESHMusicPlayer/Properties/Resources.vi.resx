@@ -67,6 +67,9 @@
   <data name="CONTROLS_ENQUEUEALL" xml:space="preserve">
     <value></value>
   </data>
+  <data name="LIBRARY_ADD_TO_PLAYLIST" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="LIBRARY_EMPTY" xml:space="preserve">
     <value></value>
   </data>

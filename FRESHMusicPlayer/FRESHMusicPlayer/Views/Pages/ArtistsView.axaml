@@ -85,7 +85,7 @@
               </StackPanel>
 
               <Grid.ContextMenu>
-                <ContextMenu>
+                <ContextMenu IsOpen="{Binding IsContextMenuOpen, Mode=OneWayToSource}">
                   <MenuItem Header="{x:Static resx:Resources.CONTROLS_PLAY}" Command="{Binding Play}"/>
                   <MenuItem Header="{x:Static resx:Resources.CONTROLS_ENQUEUE}" Command="{Binding Enqueue}"/>
                   <MenuItem Header="{x:Static resx:Resources.CONTROLS_PLAYNEXT}" Command="{Binding PlayNext}"/>
@@ -93,7 +93,8 @@
                   <MenuItem Header="{x:Static resx:Resources.CONTROLS_GOTO}">
                       <MenuItem Header="{x:Static resx:Resources.CONTROLS_ALBUM}" Command="{Binding GoToAlbum}"/>
                   </MenuItem>
-                  <MenuItem Header="{x:Static resx:Resources.PLAYLISTMANAGEMENT}" Command="{Binding PlaylistManagement}"/>
+                  <MenuItem Header="{x:Static resx:Resources.LIBRARY_ADD_TO_PLAYLIST}"
+                            ItemsSource="{Binding PlaylistItems}" ItemContainerTheme="{StaticResource PlaylistMenuItemTheme}"/>
                   <MenuItem Header="{x:Static resx:Resources.LIBRARY_REMOVE}" Command="{Binding RemoveFromLibrary}"/>
                   <MenuItem Header="{x:Static resx:Resources.CONTROLS_OPEN_FILEEXPLORER}" Command="{Binding OpenInFileExplorer}"/>
                   <MenuItem Header="{x:Static resx:Resources.CONTROLS_OPEN_TAGEDITOR}" Command="{Binding OpenInTagEditor}" IsEnabled="{Binding CanOpenInTagEditor}"/>

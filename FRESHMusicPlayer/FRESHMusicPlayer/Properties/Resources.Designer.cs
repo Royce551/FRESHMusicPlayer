@@ -367,6 +367,15 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Add to playlist.
+        /// </summary>
+        public static string LIBRARY_ADD_TO_PLAYLIST {
+            get {
+                return ResourceManager.GetString("LIBRARY_ADD_TO_PLAYLIST", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Disc {0}.
         /// </summary>
         public static string LIBRARY_DISCHEADER {

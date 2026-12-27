@@ -52,7 +52,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     public MainWindow MainWindow { get; private set; } = default!;
 
-    public ConfigurationFile Config { get; private set; } = default!;
+    [ObservableProperty]
+    public partial ConfigurationFile Config { get; set; } = default!;
 
     public HttpClient HttpClient => App.HttpClient;
 
@@ -67,13 +68,25 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     {
     }
 
+    private readonly SingleInstanceHandler singleInstance;
+
     public MainViewModel(MainWindow mainWindow, string[] initialFiles, ConfigurationFile config)
     {
         MainWindow = mainWindow;
         Config = config;
 
-        if (!Design.IsDesignMode)
+        Directory.CreateDirectory(App.DataFolderLocation);
+        var instancePath = Path.Combine(App.DataFolderLocation, "instance");
+        LiteDatabase database;
+        try
         {
+            database = new LiteDatabase(Path.Combine(App.DataFolderLocation, "database.fdb3"));
+        }
+        catch (IOException)
+        {
+            File.WriteAllLines(instancePath, initialFiles.Select(file => File.Exists(file) ? Path.GetFullPath(file) : file));
+            Environment.Exit(0);
+            return;
         }
 
         Dispatcher.UIThread.UnhandledException += UIThread_UnhandledException;
@@ -88,19 +101,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         Player.SongStopped += Player_SongStopped;
         Player.SongException += Player_SongException;
 
-        Directory.CreateDirectory(App.DataFolderLocation);
-
-        LiteDatabase library;
-        //try
-        //{
-        library = new LiteDatabase(Path.Combine(App.DataFolderLocation, "database.fdb3"));
-
-        Library = new GUILibrary(library, this);
-        //}
-        //catch (IOException)
-        //{
-        //    // TODO: single instance handling
-        //}
+        Library = new GUILibrary(database, this);
+        singleInstance = new SingleInstanceHandler(this, instancePath);
 
         IsActive = true;
 
@@ -866,6 +868,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     public void HandleAppClosing()
     {
+        singleInstance.Dispose();
         Config.PersistenceQueue = [.. Player.Queue.Queue];
         Config.PersistenceQueuePosition = Player.Queue.Position;
         Config.PersistenceRepeatMode = Player.Queue.RepeatMode;

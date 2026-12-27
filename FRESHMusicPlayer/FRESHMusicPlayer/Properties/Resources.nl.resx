@@ -126,6 +126,9 @@
   <data name="CONTROLS_ENQUEUEALL" xml:space="preserve">
     <value>Zet alles in de rij</value>
   </data>
+  <data name="LIBRARY_ADD_TO_PLAYLIST" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="LIBRARY_EMPTY" xml:space="preserve">
     <value>Je bibliotheek is leeg. Sleep wat nummers naar FMP of stel Auto-Importeer-mappen in in instellingen om te beginnen.</value>
   </data>

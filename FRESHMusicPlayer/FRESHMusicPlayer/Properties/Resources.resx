@@ -126,6 +126,9 @@
   <data name="CONTROLS_ENQUEUEALL" xml:space="preserve">
     <value>Enqueue all</value>
   </data>
+  <data name="LIBRARY_ADD_TO_PLAYLIST" xml:space="preserve">
+    <value>Add to playlist</value>
+  </data>
   <data name="LIBRARY_EMPTY" xml:space="preserve">
     <value>Your library is empty. To get started, drag and drop some tracks, or set Auto-Import folders in settings.</value>
   </data>

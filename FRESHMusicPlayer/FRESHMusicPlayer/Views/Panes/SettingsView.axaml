@@ -211,7 +211,7 @@
 					<TextBlock x:Name="MaintenanceSectionHeader" Text="{x:Static resx:Resources.SETTINGS_MAINTENANCE}" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center"/>
 
 					<Button Content="{x:Static resx:Resources.SETTINGS_OPEN_DATA}" Command="{Binding OpenDataFolder}"/>
-					<Button Content="{x:Static resx:Resources.SETTINGS_RESET}" Margin="0,10,0,0" IsEnabled="False"/>
+					<Button Content="{x:Static resx:Resources.SETTINGS_RESET}" Margin="0,10,0,0" Command="{Binding ResetSettings}"/>
 					<Button Content="{x:Static resx:Resources.SETTINGS_CLEAN_LIBRARY}" Margin="0,10,0,0" Command="{Binding CleanAndUpdateLibrary}"/>
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_CLEAN_LIBRARY_DESCRIPTION}" FontSize="10" Foreground="{DynamicResource SecondaryTextColor}"/>
 					<Button Content="{x:Static resx:Resources.SETTINGS_NUKE_LIBRARY}" Margin="0,10,0,0">

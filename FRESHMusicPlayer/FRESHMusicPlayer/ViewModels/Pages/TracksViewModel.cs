@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using FRESHMusicPlayer.Views;
 using FRESHMusicPlayer.Views.TagEditor;
 using SIADL.Avalonia;
@@ -259,6 +260,43 @@ namespace FRESHMusicPlayer.ViewModels
             ViewModel.MainView.Library.Remove(Path);
         }
 
+        [ObservableProperty]
+        public partial bool IsContextMenuOpen { get; set; }
+
+        [ObservableProperty]
+        public partial List<object>? PlaylistItems { get; set; }
+
+        partial void OnIsContextMenuOpenChanged(bool value)
+        {
+            if (!value)
+            {
+                PlaylistItems = null;
+                return;
+            }
+
+            var playlists = ViewModel.MainView.Library.Database.GetCollection<DatabasePlaylist>(Library.PlaylistsCollectionName)
+                .Query().OrderBy("Name").Select(x => new DatabasePlaylist { Name = x.Name, Tracks = x.Tracks });
+
+            var items = new List<object>();
+            foreach (var playlist in playlists.ToEnumerable())
+            {
+                var containsTrack = playlist.Tracks.Contains(Id);
+                items.Add(new PlaylistMenuItemViewModel(playlist.Name,
+                    new AsyncRelayCommand(() => TogglePlaylist(playlist.Name, containsTrack)), containsTrack, MenuItemToggleType.CheckBox));
+            }
+
+            if (items.Count > 0) items.Add(new Separator());
+            items.Add(new PlaylistMenuItemViewModel(Properties.Resources.PLAYLISTMANAGEMENT, new AsyncRelayCommand(PlaylistManagement)));
+            PlaylistItems = items;
+        }
+
+        private async Task TogglePlaylist(string name, bool containsTrack)
+        {
+            var library = ViewModel.MainView.Library;
+            if (containsTrack) library.RemoveTrackFromPlaylist(name, Path);
+            else await library.AddTrackToPlaylistAsync(name, Path);
+        }
+
         public async Task PlaylistManagement()
         {
             var window = new PlaylistManagementWindow();
@@ -287,6 +325,9 @@ namespace FRESHMusicPlayer.ViewModels
             else return null;
         }
     }
+
+    public record PlaylistMenuItemViewModel(string Name, IAsyncRelayCommand Command, bool IsInPlaylist = false,
+        MenuItemToggleType ToggleType = MenuItemToggleType.None);
 
     public enum ArtistAlbumLabelType
     {

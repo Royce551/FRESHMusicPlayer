@@ -1,6 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="using:SIADL.Avalonia"
+             xmlns:vm="using:FRESHMusicPlayer.ViewModels"
              xmlns:local="using:FRESHMusicPlayer"
              x:Class="FRESHMusicPlayer.App" Name="FRESHMusicPlayer"
              RequestedThemeVariant="Default">
@@ -46,6 +47,14 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="/Styles/SeekbarSlider.axaml"/>
       </ResourceDictionary.MergedDictionaries>
+
+      <ControlTheme x:Key="PlaylistMenuItemTheme" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"
+                    x:DataType="vm:PlaylistMenuItemViewModel">
+        <Setter Property="Header" Value="{Binding Name}"/>
+        <Setter Property="ToggleType" Value="{Binding ToggleType}"/>
+        <Setter Property="IsChecked" Value="{Binding IsInPlaylist, Mode=OneWay}"/>
+        <Setter Property="Command" Value="{Binding Command}"/>
+      </ControlTheme>
 
       <Geometry x:Key="PlayIcon">M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z</Geometry>
       <Geometry x:Key="PauseIcon">M13,16V8H15V16H13M9,16V8H11V16H9M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z</Geometry>
