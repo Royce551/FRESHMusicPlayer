@@ -1,5 +1,6 @@
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SIADL.Avalonia.Dialogs;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;

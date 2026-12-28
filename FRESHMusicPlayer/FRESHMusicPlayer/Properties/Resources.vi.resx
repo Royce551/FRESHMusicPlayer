@@ -106,12 +106,6 @@
   <data name="LIBRARY_DISCHEADER" xml:space="preserve">
     <value></value>
   </data>
-  <data name="DIALOG_OK" xml:space="preserve">
-    <value></value>
-  </data>
-  <data name="DIALOG_CANCEL" xml:space="preserve">
-    <value>Hủy</value>
-  </data>
   <data name="CONTROLS_TRACKINFO" xml:space="preserve">
     <value></value>
   </data>
@@ -530,12 +524,6 @@
     <value></value>
   </data>
   <data name="SETTINGS_RESTARTFMP" xml:space="preserve">
-    <value></value>
-  </data>
-  <data name="DIALOG_NO" xml:space="preserve">
-    <value></value>
-  </data>
-  <data name="DIALOG_YES" xml:space="preserve">
     <value></value>
   </data>
   <data name="FILEFILTER_IMAGEFILES" xml:space="preserve">

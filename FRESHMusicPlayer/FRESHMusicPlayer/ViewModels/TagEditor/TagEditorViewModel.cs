@@ -6,6 +6,7 @@ using FRESHMusicPlayer.Properties;
 using FRESHMusicPlayer.Utilities;
 using FRESHMusicPlayer.ViewModels.TagEditor.Integrations;
 using FRESHMusicPlayer.Views.TagEditor;
+using SIADL.Avalonia.Dialogs;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;

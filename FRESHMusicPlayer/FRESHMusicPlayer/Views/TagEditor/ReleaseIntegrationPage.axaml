@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:siadl="using:SIADL.Avalonia.Properties"
         xmlns:resx="using:FRESHMusicPlayer.Properties"
         xmlns:vm="using:FRESHMusicPlayer.ViewModels.TagEditor"
         x:DataType="vm:ReleaseIntegrationViewModel"
@@ -8,7 +9,7 @@
         Title="{Binding Album}" Width="600" Height="450">
     <DockPanel>
         <Panel DockPanel.Dock="Bottom" Background="{DynamicResource ForegroundColor}">
-            <Button Classes="controlcolored" Content="{x:Static resx:Resources.DIALOG_OK}" HorizontalAlignment="Right" VerticalAlignment="Center"
+            <Button Classes="controlcolored" Content="{x:Static siadl:Resources.DIALOG_OK}" HorizontalAlignment="Right" VerticalAlignment="Center"
                     Margin="10,5" FontSize="14" Click="OKButton_Click"/>
         </Panel>
         <ScrollViewer DockPanel.Dock="Top" MaxHeight="260">

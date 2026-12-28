@@ -13,6 +13,7 @@ using Avalonia.Threading;
 using FRESHMusicPlayer.Utilities;
 using FRESHMusicPlayer.ViewModels;
 using SIADL.Avalonia;
+using SIADL.Avalonia.Dialogs;
 using System;
 using System.Diagnostics;
 using System.IO;

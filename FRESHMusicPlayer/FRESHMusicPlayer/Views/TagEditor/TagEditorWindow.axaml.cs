@@ -4,6 +4,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using FRESHMusicPlayer.ViewModels;
 using FRESHMusicPlayer.ViewModels.TagEditor;
+using SIADL.Avalonia.Dialogs;
 using System;
 using System.IO;
 

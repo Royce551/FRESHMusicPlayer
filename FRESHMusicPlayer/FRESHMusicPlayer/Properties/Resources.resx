@@ -168,12 +168,6 @@
   <data name="LIBRARY_DISCHEADER" xml:space="preserve">
     <value>Disc {0}</value>
   </data>
-  <data name="DIALOG_OK" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="DIALOG_CANCEL" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
   <data name="CONTROLS_TRACKINFO" xml:space="preserve">
     <value>Track info</value>
   </data>
@@ -612,12 +606,6 @@ Newly added tracks won't show in the artists or albums tabs until processing is 
   </data>
   <data name="SETTINGS_RESTARTFMP" xml:space="preserve">
     <value>Restart FMP to apply your changes</value>
-  </data>
-  <data name="DIALOG_NO" xml:space="preserve">
-    <value>No</value>
-  </data>
-  <data name="DIALOG_YES" xml:space="preserve">
-    <value>Yes</value>
   </data>
   <data name="FILEFILTER_IMAGEFILES" xml:space="preserve">
     <value>Image Files</value>

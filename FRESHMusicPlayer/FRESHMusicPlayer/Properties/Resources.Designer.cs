@@ -304,24 +304,6 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cancel.
-        /// </summary>
-        public static string DIALOG_CANCEL {
-            get {
-                return ResourceManager.GetString("DIALOG_CANCEL", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to OK.
-        /// </summary>
-        public static string DIALOG_OK {
-            get {
-                return ResourceManager.GetString("DIALOG_OK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Focus mode.
         /// </summary>
         public static string FULLSCREEN_FOCUSMODE {
@@ -1531,24 +1513,6 @@ namespace FRESHMusicPlayer.Properties {
         public static string TRACKINFO_YEAR {
             get {
                 return ResourceManager.GetString("TRACKINFO_YEAR", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to No.
-        /// </summary>
-        public static string DIALOG_NO {
-            get {
-                return ResourceManager.GetString("DIALOG_NO", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Yes.
-        /// </summary>
-        public static string DIALOG_YES {
-            get {
-                return ResourceManager.GetString("DIALOG_YES", resourceCulture);
             }
         }
 

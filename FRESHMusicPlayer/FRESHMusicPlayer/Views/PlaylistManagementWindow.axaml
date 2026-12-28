@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:siadl="using:SIADL.Avalonia.Properties"
         xmlns:resx="using:FRESHMusicPlayer.Properties"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -10,7 +11,7 @@
     <Border Padding="10" CornerRadius="2" BorderThickness="1" BorderBrush="{DynamicResource PrimaryTextColor}" Background="{DynamicResource ForegroundColor}">
 		<DockPanel HorizontalAlignment="Stretch">
 		    <DockPanel DockPanel.Dock="Bottom" LastChildFill="False">
-			    <Button DockPanel.Dock="Right" Content="{x:Static resx:Resources.DIALOG_OK}" Click="Button_Click"/>
+			    <Button DockPanel.Dock="Right" Content="{x:Static siadl:Resources.DIALOG_OK}" Click="Button_Click"/>
                 <Button DockPanel.Dock="Left" Content="{x:Static resx:Resources.PLAYLISTMANAGEMENT_NEW}" Command="{Binding NewPlaylist}"/>
             </DockPanel>
             <TextBlock Text="{Binding PromptText}" DockPanel.Dock="Top" Margin="0,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextColor}"/>

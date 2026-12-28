@@ -165,12 +165,6 @@
   <data name="LIBRARY_DISCHEADER" xml:space="preserve">
     <value />
   </data>
-  <data name="DIALOG_OK" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="DIALOG_CANCEL" xml:space="preserve">
-    <value>Annuleer</value>
-  </data>
   <data name="CONTROLS_TRACKINFO" xml:space="preserve">
     <value>Nummerinfo</value>
   </data>
@@ -595,12 +589,6 @@ Nieuw-toegevoegde nummers zullen niet verschijnen in de artiest- en albumtabblad
   </data>
   <data name="SETTINGS_RESTARTFMP" xml:space="preserve">
     <value>Herstart FMP om je wijzigen door te voeren</value>
-  </data>
-  <data name="DIALOG_NO" xml:space="preserve">
-    <value></value>
-  </data>
-  <data name="DIALOG_YES" xml:space="preserve">
-    <value></value>
   </data>
   <data name="FILEFILTER_IMAGEFILES" xml:space="preserve">
     <value></value>
