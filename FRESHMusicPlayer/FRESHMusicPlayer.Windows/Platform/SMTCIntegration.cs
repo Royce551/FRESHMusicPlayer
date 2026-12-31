@@ -14,9 +14,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Threading.Tasks;
-using Vanara.PInvoke;
-using Vanara.Windows.Shell;
-using static Vanara.PInvoke.Shell32;
+using static FRESHMusicPlayer.Windows.Platform.TaskbarInterop;
 using Windows.Graphics.Imaging;
 using Windows.Media;
 using Windows.Storage.Streams;
@@ -30,6 +28,7 @@ namespace FRESHMusicPlayer.Windows.Platform
 
         private readonly MainViewModel viewModel;
         private readonly Window window;
+        private readonly ITaskbarList3 taskbar = CreateTaskbar();
         private readonly IntPtr hWnd;
         private bool thumbnailButtonsAdded;
         private PlaybackStatus playbackStatus = PlaybackStatus.Closed;
@@ -68,7 +67,7 @@ namespace FRESHMusicPlayer.Windows.Platform
             if (thumbnailButtonsAdded && status != PlaybackStatus.Changing)
             {
                 using var playPause = GetPlayPauseIcon();
-                TaskbarList.ThumbBarUpdateButtons(hWnd, [CreateButton(PlayPauseButton, playPause)]);
+                taskbar.UpdateButtons(hWnd, [CreateButton(PlayPauseButton, playPause)]);
             }
 
             if (status == PlaybackStatus.Changing) return;
@@ -96,7 +95,7 @@ namespace FRESHMusicPlayer.Windows.Platform
             updater.Update();
         }
 
-        private static readonly uint taskbarButtonCreated = User32.RegisterWindowMessage("TaskbarButtonCreated");
+        private static readonly uint taskbarButtonCreated = RegisterWindowMessage("TaskbarButtonCreated");
         private const int PreviousButton = 1;
         private const int ShuffleButton = 2;
         private const int PlayPauseButton = 3;
@@ -110,7 +109,7 @@ namespace FRESHMusicPlayer.Windows.Platform
             {
                 AddThumbnailButtons();
             }
-            else if (message == (uint)User32.WindowMessage.WM_COMMAND && (wParam >> 16 & 0xffff) == THUMBBUTTON.THBN_CLICKED)
+            else if (message == WmCommand && (wParam >> 16 & 0xffff) == ThumbnailClicked)
             {
                 switch ((int)(wParam & 0xffff))
                 {
@@ -137,8 +136,8 @@ namespace FRESHMusicPlayer.Windows.Platform
             return IntPtr.Zero;
         }
 
-        private static THUMBBUTTON CreateButton(uint id, Icon icon) =>
-            new() { dwMask = THUMBBUTTONMASK.THB_ICON, iId = id, hIcon = icon.Handle };
+        private static ThumbnailButton CreateButton(uint id, Icon icon) =>
+            new(id, icon.Handle);
 
         private Icon GetPlayPauseIcon() => new(typeof(SMTCIntegration),
             playbackStatus is PlaybackStatus.Playing or PlaybackStatus.Changing ? "pause_icon.ico" : "play_icon.ico");
@@ -160,7 +159,7 @@ namespace FRESHMusicPlayer.Windows.Platform
             using var playPause = GetPlayPauseIcon();
             using var repeat = GetRepeatIcon();
             using var next = new Icon(typeof(SMTCIntegration), "next_icon.ico");
-            TaskbarList.ThumbBarAddButtons(hWnd,
+            taskbar.AddButtons(hWnd,
             [
                 CreateButton(PreviousButton, previous),
                 CreateButton(ShuffleButton, shuffle),
@@ -177,7 +176,7 @@ namespace FRESHMusicPlayer.Windows.Platform
 
             using var shuffle = GetShuffleIcon();
             using var repeat = GetRepeatIcon();
-            TaskbarList.ThumbBarUpdateButtons(hWnd,
+            taskbar.UpdateButtons(hWnd,
             [
                 CreateButton(ShuffleButton, shuffle),
                 CreateButton(RepeatButton, repeat)
@@ -195,14 +194,14 @@ namespace FRESHMusicPlayer.Windows.Platform
             SetTaskbarProgressState(TaskbarButtonProgressState.Normal);
 
             // if progress is 0, the progress bar will not show
-            TaskbarList.SetProgressValue(hWnd, Math.Max(1, (uint)((viewModel.Player.CurrentTime.TotalMicroseconds / viewModel.Player.TotalTime.TotalMicroseconds) * 100)), 100);
+            taskbar.SetProgressValue(hWnd, Math.Max(1, (uint)((viewModel.Player.CurrentTime.TotalMicroseconds / viewModel.Player.TotalTime.TotalMicroseconds) * 100)), 100);
 
         }
 
         private void SetTaskbarProgressState(TaskbarButtonProgressState state)
         {
             if (taskbarProgressState == state) return;
-            TaskbarList.SetProgressState(hWnd, state);
+            taskbar.SetProgressState(hWnd, state);
             taskbarProgressState = state;
         }
 
