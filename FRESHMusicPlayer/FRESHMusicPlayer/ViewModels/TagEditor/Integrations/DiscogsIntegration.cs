@@ -10,10 +10,15 @@ using System.Threading.Tasks;
 
 namespace FRESHMusicPlayer.ViewModels.TagEditor.Integrations;
 
-public class DiscogsIntegration(HttpClient httpClient) : IReleaseIntegration
+public partial class DiscogsIntegration(HttpClient httpClient) : IReleaseIntegration
 {
     private const string Key = "rYhrWVjHmbqOhVijxBtk";
     private const string Secret = "TaUMdjJnmmcjGttJbegdmRyOHyqQxljK";
+
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, GenerationMode = JsonSourceGenerationMode.Metadata)]
+    [JsonSerializable(typeof(SearchResponse))]
+    [JsonSerializable(typeof(Release))]
+    private partial class DiscogsJsonContext : JsonSerializerContext { }
 
     private record SearchResponse(Result[] Results);
     private record Result(int Id, string Title, JsonElement Year, string[]? Format, string? Country);
@@ -22,19 +27,19 @@ public class DiscogsIntegration(HttpClient httpClient) : IReleaseIntegration
         [property: JsonPropertyName("type_")] string Type, [property: JsonPropertyName("sub_tracks")] Track[]? SubTracks);
     private record Release(string Title, Artist[]? Artists, int Year, string[]? Genres, string Uri, Track[]? Tracklist, Artist[]? ExtraArtists);
 
-    private async Task<T> GetAsync<T>(string url)
+    private async Task<T> GetAsync<T>(string url, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> typeInfo)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Discogs", $"key={Key}, secret={Secret}");
         using var response = await httpClient.SendAsync(request);
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<T>() ?? throw new JsonException();
+        return await response.Content.ReadFromJsonAsync(typeInfo) ?? throw new JsonException();
     }
 
     public async Task<List<ReleaseResult>> SearchAsync(string query)
     {
         var url = $"https://api.discogs.com/database/search?release_title={Uri.EscapeDataString(query)}&type=release&per_page=100";
-        var data = await GetAsync<SearchResponse>(url);
+        var data = await GetAsync(url, DiscogsJsonContext.Default.SearchResponse);
         var results = new List<ReleaseResult>();
         foreach (var item in data.Results ?? [])
         {
@@ -50,7 +55,7 @@ public class DiscogsIntegration(HttpClient httpClient) : IReleaseIntegration
     public async Task<TagEditorRelease> FetchAsync(string id)
     {
         var url = $"https://api.discogs.com/releases/{id}";
-        var data = await GetAsync<Release>(url);
+        var data = await GetAsync(url, DiscogsJsonContext.Default.Release);
         var tracks = GetTracks(data.Tracklist).ToList();
         var discs = tracks.GroupBy(track => GetDiscNumber(track.Position)).ToList();
         var release = new TagEditorRelease

@@ -1,0 +1,14 @@
+<linker>
+  <!-- for DiscordRPC -->
+  <assembly fullname="DiscordRPC" preserve="all" />
+  <assembly fullname="FRESHMusicPlayer.Base">
+
+    <type fullname="CommunityToolkit.Mvvm.Messaging.__Internals.__IMessengerExtensions" preserve="all" />
+    <!-- for LiteDB -->
+    <type fullname="FRESHMusicPlayer.Handlers.CachedCoverArt" preserve="all" />
+  </assembly>
+  <assembly fullname="FRESHMusicPlayer.Core">
+    <type fullname="FRESHMusicPlayer.DatabaseTrack" preserve="all" />
+    <type fullname="FRESHMusicPlayer.DatabasePlaylist" preserve="all" />
+  </assembly>
+</linker>

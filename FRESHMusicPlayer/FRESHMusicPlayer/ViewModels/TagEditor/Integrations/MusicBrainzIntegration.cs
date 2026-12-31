@@ -9,9 +9,14 @@ using System.Threading.Tasks;
 
 namespace FRESHMusicPlayer.ViewModels.TagEditor.Integrations;
 
-public class MusicBrainzIntegration(HttpClient httpClient) : IReleaseIntegration
+public partial class MusicBrainzIntegration(HttpClient httpClient) : IReleaseIntegration
 {
     private const string ReleaseEndpoint = "https://musicbrainz.org/ws/2/release/";
+
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, GenerationMode = JsonSourceGenerationMode.Metadata)]
+    [JsonSerializable(typeof(SearchResponse))]
+    [JsonSerializable(typeof(Release))]
+    private partial class MusicBrainzJsonContext : JsonSerializerContext { }
 
     private record SearchResponse(ReleaseResultData[] Releases);
     private record ReleaseResultData(string Id, string Title, string? Date, string? Country, SearchMedium[]? Media,
@@ -36,7 +41,7 @@ public class MusicBrainzIntegration(HttpClient httpClient) : IReleaseIntegration
     public async Task<List<ReleaseResult>> SearchAsync(string query)
     {
         var url = $"{ReleaseEndpoint}?query={Uri.EscapeDataString(query)}&fmt=json";
-        var response = await httpClient.GetFromJsonAsync<SearchResponse>(url);
+        var response = await httpClient.GetFromJsonAsync(url, MusicBrainzJsonContext.Default.SearchResponse);
         var results = new List<ReleaseResult>();
         foreach (var release in response?.Releases ?? [])
         {
@@ -56,7 +61,7 @@ public class MusicBrainzIntegration(HttpClient httpClient) : IReleaseIntegration
     {
         var url = $"{ReleaseEndpoint}{id}?inc=artist-credits+release-groups+recordings+genres" +
                   "+recording-level-rels+work-rels+work-level-rels+artist-rels&fmt=json";
-        var data = await httpClient.GetFromJsonAsync<Release>(url) ?? throw new JsonException();
+        var data = await httpClient.GetFromJsonAsync(url, MusicBrainzJsonContext.Default.Release) ?? throw new JsonException();
         var date = string.IsNullOrEmpty(data.Date) ? data.Group?.FirstReleaseDate : data.Date;
         int.TryParse(date?.Split('-')[0], out var year);
         var release = new TagEditorRelease

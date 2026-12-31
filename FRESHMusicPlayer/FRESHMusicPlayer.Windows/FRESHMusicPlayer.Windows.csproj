@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <PublishTrimmed Condition="'$(Configuration)' == 'Release' and '$(SelfContained)' == 'true'">true</PublishTrimmed>
     <!--If you are willing to use Windows/MacOS native APIs you will need to create 3 projects.
     One for Windows with net8.0-windows TFM, one for MacOS with net8.0-macos and one with net8.0 TFM for Linux.-->
     <TargetFramework>net10.0-windows10.0.26100</TargetFramework>
@@ -29,6 +30,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FRESHMusicPlayer\FRESHMusicPlayer.csproj" />
+    <TrimmerRootDescriptor Include="../FRESHMusicPlayer/TrimmerRoots.xml" />
+    <TrimmerRootDescriptor Include="WindowsTrimmerRoots.xml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -64,4 +67,12 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <HotAvaloniaMode>Minimal</HotAvaloniaMode>
   </PropertyGroup>
+
+  <!-- Native debugging symbols remain available in the build directory. -->
+  <Target Name="ExcludeNativeSymbols" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(RelativePath)' == 'libSkiaSharp.pdb' or '%(RelativePath)' == 'libHarfBuzzSharp.pdb'" />
+    </ItemGroup>
+  </Target>
 </Project>

@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace FRESHMusicPlayer.ViewModels;
@@ -24,7 +25,7 @@ public partial class FirstTimeSetupViewModel : SettingsViewModel
 
     public async Task ImportSettingsAsync()
     {
-        var settings = JsonSerializer.Deserialize<WpfSettings>(File.ReadAllText(Path.Combine(wpfFolder, "config.json")))!;
+        var settings = JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(wpfFolder, "config.json")), ImportJsonContext.Default.WpfSettings)!;
         var config = MainView.Config;
         SelectedLanguageIndex = GetLanguageIndex(settings.Language);
         config.ShowTimeInWindow = settings.ShowTimeInWindow;
@@ -63,6 +64,10 @@ public partial class FirstTimeSetupViewModel : SettingsViewModel
     {
         MainView.NavigateTo(Page.Tracks);
     }
+
+    [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
+    [JsonSerializable(typeof(WpfSettings))]
+    private partial class ImportJsonContext : JsonSerializerContext { }
 
     private record WpfSettings(
         string Language = "automatic",

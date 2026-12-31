@@ -9,12 +9,10 @@ RESOURCES_BUNDLE=$APP_BUNDLE/Contents/Resources
 
 rm -rf $APP_BUNDLE || true
 
-pushd FRESHMusicPlayer/FRESHMusicPlayer.MacOS
-dotnet publish -r osx-$BUILD_ARCH --self-contained
-popd
+dotnet publish FRESHMusicPlayer/FRESHMusicPlayer.MacOS/FRESHMusicPlayer.MacOS.csproj \
+  -c Release -r "osx-$BUILD_ARCH" --self-contained \
+  -o "$APP_BUNDLE/Contents/MacOS"
 
-mkdir -p $APP_BUNDLE/Contents/MacOS
-cp -r "FRESHMusicPlayer/FRESHMusicPlayer.MacOS/bin/Release/net"*"/osx-$BUILD_ARCH/"* $APP_BUNDLE/Contents/MacOS
 mkdir -p $RESOURCES_BUNDLE
 cp Distribution/icon.icns $RESOURCES_BUNDLE
 cp Distribution/Info.plist $APP_BUNDLE/Contents/

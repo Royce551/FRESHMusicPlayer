@@ -7,10 +7,14 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace FRESHMusicPlayer.Handlers
 {
+    [JsonSerializable(typeof(ConfigurationFile))]
+    internal partial class ConfigurationJsonContext : JsonSerializerContext { }
+
     public partial class ConfigurationFile : ObservableRecipient
     {
         [ObservableProperty]
@@ -122,14 +126,14 @@ namespace FRESHMusicPlayer.Handlers
                 return config;
             }
 
-            return JsonSerializer.Deserialize<ConfigurationFile>(File.ReadAllText(path)) ?? throw new Exception();
+            return JsonSerializer.Deserialize(File.ReadAllText(path), ConfigurationJsonContext.Default.ConfigurationFile) ?? throw new Exception();
         }
 
         public void Save(string filePath)
         {
             if (!Directory.Exists(filePath)) Directory.CreateDirectory(filePath);
 
-            File.WriteAllText(Path.Combine(filePath, "config.json"), JsonSerializer.Serialize(this));
+            File.WriteAllText(Path.Combine(filePath, "config.json"), JsonSerializer.Serialize(this, ConfigurationJsonContext.Default.ConfigurationFile));
         }
     }
 }

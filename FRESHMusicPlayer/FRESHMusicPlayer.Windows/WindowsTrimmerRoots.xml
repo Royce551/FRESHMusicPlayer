@@ -1,0 +1,9 @@
+<linker>
+  <!-- for COM interop -->
+  <assembly fullname="NAudio">
+    <type fullname="NAudio.MediaFoundation.IMF*" preserve="all" />
+  </assembly>
+  <assembly fullname="FRESHMusicPlayer">
+    <type fullname="FRESHMusicPlayer.Windows.Platform.TaskbarInterop/ITaskbarList3" preserve="all" />
+  </assembly>
+</linker>
