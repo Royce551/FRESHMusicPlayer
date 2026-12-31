@@ -1,7 +1,5 @@
 ﻿using Avalonia;
-using FRESHMusicPlayer.Handlers;
 using FRESHMusicPlayer.Linux.Platform;
-using Splat;
 using System;
 
 namespace FRESHMusicPlayer.Desktop;
@@ -23,9 +21,7 @@ class Program
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()
     {
-        Locator.CurrentMutable.Register<IPlatformWrapper>(() => new LinuxPlatformWrapper());
-        
-        var appBuilder = AppBuilder.Configure<App>()
+        var appBuilder = AppBuilder.Configure(() => new App { PlatformWrapper = new LinuxPlatformWrapper() })
                 .UsePlatformDetect()
                 .LogToTrace();
 

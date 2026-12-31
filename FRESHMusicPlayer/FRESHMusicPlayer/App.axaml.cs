@@ -21,6 +21,8 @@ namespace FRESHMusicPlayer;
 
 public partial class App : Application
 {
+    public IPlatformWrapper? PlatformWrapper { get; init; }
+
     public static HttpClient HttpClient { get; } = new();
 
     public static string DataFolderLocation
@@ -47,7 +49,7 @@ public partial class App : Application
         //BindingPlugins.DataValidators.RemoveAt(0);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var config = ConfigurationFile.Read(Path.Combine(DataFolderLocation, "Configuration"), out var firstRun);
+            var config = ConfigurationFile.Read(Path.Combine(DataFolderLocation, "Configuration"), out var isFirstRun);
             config.IsActive = true;
             UpdateRequestedTheme(config);
             if (config.Language != "automatic") Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo(config.Language);
@@ -65,7 +67,7 @@ public partial class App : Application
             else
             {
                 var mainWindow = new MainWindow();
-                mainWindow.DataContext = new MainViewModel(mainWindow, initialFiles, config, firstRun);
+                mainWindow.DataContext = new MainViewModel(mainWindow, initialFiles, config, PlatformWrapper ?? throw new PlatformNotSupportedException(), isFirstRun);
                 desktop.MainWindow = mainWindow;
             }
         }

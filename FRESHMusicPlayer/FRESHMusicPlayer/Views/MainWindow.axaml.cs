@@ -15,7 +15,6 @@ using SIADL.Avalonia.Dialogs;
 using System;
 using System.IO;
 using System.Linq;
-using System.Reactive;
 using System.Threading;
 using System.Threading.Tasks;
 

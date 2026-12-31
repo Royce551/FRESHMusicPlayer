@@ -19,7 +19,6 @@ using FRESHMusicPlayer.Views;
 using FRESHMusicPlayer.Views.TagEditor;
 using LiteDB;
 using NReplayGain;
-using Splat;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -69,9 +68,11 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     }
 
     private readonly SingleInstanceHandler singleInstance;
+    private readonly IPlatformWrapper platformWrapper;
 
-    public MainViewModel(MainWindow mainWindow, string[] initialFiles, ConfigurationFile config, bool firstRun)
+    public MainViewModel(MainWindow mainWindow, string[] initialFiles, ConfigurationFile config, IPlatformWrapper platformWrapper, bool isFirstRun)
     {
+        this.platformWrapper = platformWrapper;
         MainWindow = mainWindow;
         Config = config;
 
@@ -91,7 +92,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
         Dispatcher.UIThread.UnhandledException += UIThread_UnhandledException;
 
-        var platformWrapper = Locator.Current.GetService<IPlatformWrapper>() ?? throw new PlatformNotSupportedException();
         BackendManager.LoadBackend(platformWrapper.GetPlatformAudioBackend(this, mainWindow));
         platformWrapper.SetupFMPCore();
 
@@ -118,7 +118,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
         Notifications.CollectionChanged += Notifications_CollectionChanged;
 
-        if (firstRun) ShowPage(Page.FirstTimeSetup, null, true);
+        if (isFirstRun) ShowPage(Page.FirstTimeSetup, null, true);
         else if (Config.Page != Page.Fullscreen) NavigateTo(Config.Page);
         else NavigateTo(Page.Import);
 
@@ -691,8 +691,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             return;
         }
 
-        var platformWrapper = Locator.Current.GetService<IPlatformWrapper>()
-            ?? throw new PlatformNotSupportedException();
         var libraryTracks = Library.GetAllTracks();
         var tracksRemaining = libraryTracks.Count;
         var notification = new Notification(this)
