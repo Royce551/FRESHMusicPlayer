@@ -23,14 +23,7 @@
 				<StackPanel Spacing="5" MaxWidth="750">
 					<DockPanel HorizontalAlignment="Stretch">
 						<TextBlock DockPanel.Dock="Left" Text="{x:Static resx:Resources.SETTINGS_LANGUAGE}" VerticalAlignment="Center"/>
-						<ComboBox HorizontalAlignment="Right" SelectedIndex="{Binding SelectedLanguageIndex}">
-							<ComboBox.Items>
-								<TextBlock Text="{x:Static resx:Resources.SETTINGS_LANGUAGE_AUTOMATIC}"/>
-								<TextBlock Text="English"/>
-								<TextBlock Text="Tiếng Việt"/>
-								<TextBlock Text="Nederlands"/>
-							</ComboBox.Items>
-						</ComboBox>
+						<ComboBox HorizontalAlignment="Right" ItemsSource="{x:Static vm:SettingsViewModel.Languages}" SelectedIndex="{Binding SelectedLanguageIndex}"/>
 					</DockPanel>
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_RESTARTFMP}" IsVisible="{Binding LanguageChanged}" Margin="0,0,0,10"/>
 

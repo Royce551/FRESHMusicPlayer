@@ -1,5 +1,6 @@
 using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
@@ -8,13 +9,14 @@ using FRESHMusicPlayer.Handlers;
 using FRESHMusicPlayer.Handlers.PlaybackIntegrations;
 using FRESHMusicPlayer.Views;
 using Newtonsoft.Json.Linq;
-using SIADL.Avalonia;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Resources;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -36,14 +38,38 @@ namespace FRESHMusicPlayer.ViewModels
             UpdateLastFMStatus();
         }
 
-        protected static int GetLanguageIndex(string language) => language switch
+        public static List<LanguageOption> Languages { get; } = GetLanguages();
+
+        private static List<LanguageOption> GetLanguages()
         {
-            "automatic" => 0,
-            "en" => 1,
-            "vi" => 2,
-            "nl" => 3,
-            _ => 0
-        };
+            var languages = new List<LanguageOption>
+            {
+                new("automatic", Properties.Resources.SETTINGS_LANGUAGE_AUTOMATIC),
+                new("en", "English")
+            };
+
+            var resources = new ResourceManager(typeof(Properties.Resources));
+            foreach (var culture in CultureInfo.GetCultures(CultureTypes.AllCultures))
+            {
+                if (culture.Equals(CultureInfo.InvariantCulture) || culture.Name == "en") continue;
+                if (resources.GetResourceSet(culture, createIfNotExists: true, tryParents: false) is null) continue;
+
+                languages.Add(new LanguageOption(culture.Name, culture.NativeName));
+            }
+
+            return languages;
+        }
+
+        protected int GetLanguageIndex(string language)
+        {
+            var index = Languages.FindIndex(x => x.Code == language);
+            return index < 0 ? 0 : index;
+        }
+
+        public record LanguageOption(string Code, string Name)
+        {
+            public override string ToString() => Name;
+        }
 
         public override void AfterPageLoaded()
         {
@@ -62,16 +88,9 @@ namespace FRESHMusicPlayer.ViewModels
             get => selectedLanguageIndex;
             set
             {
-                if (SetProperty(ref selectedLanguageIndex, value))
+                if (value >= 0 && SetProperty(ref selectedLanguageIndex, value))
                 {
-                    MainView.Config.Language = value switch
-                    {
-                        0 => "automatic",
-                        1 => "en",
-                        2 => "vi",
-                        3 => "nl",
-                        _ => "automatic"
-                    };
+                    MainView.Config.Language = Languages[value].Code;
 
                     LanguageChanged = selectedLanguageIndex != initialSelectedLanguageIndex;
                 }
@@ -156,9 +175,9 @@ namespace FRESHMusicPlayer.ViewModels
             await MainView.Library.ProcessDatabaseMetadataAsync();
         }
 
-        public void OpenDataFolder()
+        public async Task OpenDataFolder()
         {
-            SIADLUtilities.OpenURL(App.DataFolderLocation);
+            await MainView.MainWindow.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(App.DataFolderLocation));
         }
 
         [ObservableProperty]
@@ -201,7 +220,7 @@ namespace FRESHMusicPlayer.ViewModels
 
             lastFMToken = await lastFMIntegration.GetAuthorizationToken();
 
-            SIADLUtilities.OpenURL($"http://www.last.fm/api/auth?api_key={LastFMIntegration.ApiKey}&token={lastFMToken}");
+            await MainView.MainWindow.Launcher.LaunchUriAsync(new Uri($"http://www.last.fm/api/auth?api_key={LastFMIntegration.ApiKey}&token={lastFMToken}"));
 
             LastFMStatus = Properties.Resources.SETTINGS_LASTFM_AUTHENTICATE;
             IsLastFMSignInButtonVisible = false;
@@ -277,9 +296,9 @@ namespace FRESHMusicPlayer.ViewModels
 
         public void NukeLibrary() => MainView.Library.Nuke();
 
-        public void OpenReportIssuePage() => SIADLUtilities.OpenURL("https://github.com/Royce551/FRESHMusicPlayer/issues?q=is%3Aissue");
+        public async Task OpenReportIssuePage() => await MainView.MainWindow.Launcher.LaunchUriAsync(new Uri("https://github.com/Royce551/FRESHMusicPlayer/issues?q=is%3Aissue"));
 
-        public void OpenSourceCodePage() => SIADLUtilities.OpenURL("https://github.com/Royce551/FRESHMusicPlayer");
+        public async Task OpenSourceCodePage() => await MainView.MainWindow.Launcher.LaunchUriAsync(new Uri("https://github.com/Royce551/FRESHMusicPlayer"));
 
         public void Receive(PropertyChangedMessage<bool> message)
         {

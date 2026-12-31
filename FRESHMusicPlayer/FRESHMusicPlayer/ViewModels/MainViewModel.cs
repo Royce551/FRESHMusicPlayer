@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -18,7 +19,6 @@ using FRESHMusicPlayer.Views;
 using FRESHMusicPlayer.Views.TagEditor;
 using LiteDB;
 using NReplayGain;
-using SIADL.Avalonia;
 using Splat;
 using System;
 using System.Collections.Concurrent;
@@ -171,8 +171,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             DisplayAsToast = true,
             OnButtonClicked = () =>
             {
-                SIADLUtilities.OpenURL(logPath);
-                SIADLUtilities.OpenURL(Path.Combine(logPath, fileName));
+                _ = MainWindow.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(logPath));
+                _ = MainWindow.Launcher.LaunchFileInfoAsync(new FileInfo(Path.Combine(logPath, fileName)));
                 return true;
             }
         });

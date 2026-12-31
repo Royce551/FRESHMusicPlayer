@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using FRESHMusicPlayer.ViewModels.TagEditor;
-using SIADL.Avalonia;
+using System;
 
 namespace FRESHMusicPlayer.Views.TagEditor;
 
@@ -19,5 +19,5 @@ public partial class ReleaseIntegrationPage : Window
         if (ViewModel.SelectedTrack is not null) Close(ViewModel.SelectedTrack);
     }
 
-    private void Link_Click(object? sender, RoutedEventArgs e) => SIADLUtilities.OpenURL(ViewModel.URL);
+    private async void Link_Click(object? sender, RoutedEventArgs e) => await Launcher.LaunchUriAsync(new Uri(ViewModel.URL));
 }

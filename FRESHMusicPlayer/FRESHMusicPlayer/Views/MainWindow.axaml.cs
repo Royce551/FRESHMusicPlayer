@@ -12,7 +12,6 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using FRESHMusicPlayer.Utilities;
 using FRESHMusicPlayer.ViewModels;
-using SIADL.Avalonia;
 using SIADL.Avalonia.Dialogs;
 using System;
 using System.Diagnostics;
@@ -237,7 +236,7 @@ public partial class MainWindow : Window
         switch (e.Key)
         {
             case Avalonia.Input.Key.F1:
-                SIADLUtilities.OpenURL("https://royce551.github.io/FRESHMusicPlayer/docs/index.html");
+                _ = Launcher.LaunchUriAsync(new Uri("https://royce551.github.io/FRESHMusicPlayer/docs/index.html"));
                 break;
             case Avalonia.Input.Key.F10:
                 viewModel.Notifications.Add(new Handlers.Notification(viewModel)

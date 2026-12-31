@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FRESHMusicPlayer.Views;
 using FRESHMusicPlayer.Views.TagEditor;
-using SIADL.Avalonia;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -243,9 +242,10 @@ namespace FRESHMusicPlayer.ViewModels
             ViewModel.MainView.Player.Queue.PlayNext(Path);
         }
 
-        public void OpenInFileExplorer()
+        public async Task OpenInFileExplorer()
         {
-            SIADLUtilities.OpenURL(System.IO.Path.GetDirectoryName(Path));
+            var folder = new FileInfo(Path).Directory;
+            if (folder is not null) await ViewModel.MainView.MainWindow.Launcher.LaunchDirectoryInfoAsync(folder);
         }
 
         public void OpenInTagEditor()
