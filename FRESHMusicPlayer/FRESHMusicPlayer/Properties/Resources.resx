@@ -694,4 +694,28 @@ Newly added tracks won't show in the artists or albums tabs until processing is 
   <data name="MENUBAR_EXIT" xml:space="preserve">
     <value>_Exit</value>
   </data>
+  <data name="FIRSTTIMESETUP_WELCOME" xml:space="preserve">
+    <value>Welcome to {0}</value>
+  </data>
+  <data name="FIRSTTIMESETUP_IMPORTSETTINGS" xml:space="preserve">
+    <value>Import your settings from FRESHMusicPlayer 12?</value>
+  </data>
+  <data name="FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION" xml:space="preserve">
+    <value>If you have any dedicated music folders, add them here, and FMP will automatically import all audio files from the folders.&#10;(You can also import individual tracks without importing the folder by drag and dropping them.)</value>
+  </data>
+  <data name="FIRSTTIMESETUP_QUEUESTYLE" xml:space="preserve">
+    <value>Queue Style</value>
+  </data>
+  <data name="FIRSTTIMESETUP_CLASSICQUEUE" xml:space="preserve">
+    <value>Classic queue</value>
+  </data>
+  <data name="FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION" xml:space="preserve">
+    <value>Playing a track will only add that one track to the queue</value>
+  </data>
+  <data name="FIRSTTIMESETUP_MORESETTINGS" xml:space="preserve">
+    <value>More settings in the settings pane (top right)</value>
+  </data>
+  <data name="FIRSTTIMESETUP_CONTINUE" xml:space="preserve">
+    <value>Continue</value>
+  </data>
 </root>

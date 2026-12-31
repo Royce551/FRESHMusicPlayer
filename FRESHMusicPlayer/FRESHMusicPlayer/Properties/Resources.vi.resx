@@ -613,4 +613,28 @@
   <data name="MENUBAR_EXIT" xml:space="preserve">
     <value></value>
   </data>
+  <data name="FIRSTTIMESETUP_WELCOME" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FIRSTTIMESETUP_IMPORTSETTINGS" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FIRSTTIMESETUP_QUEUESTYLE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FIRSTTIMESETUP_CLASSICQUEUE" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FIRSTTIMESETUP_MORESETTINGS" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="FIRSTTIMESETUP_CONTINUE" xml:space="preserve">
+    <value></value>
+  </data>
 </root>

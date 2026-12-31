@@ -111,11 +111,18 @@ namespace FRESHMusicPlayer.Handlers
 
         public bool? PersistenceShuffle { get; set; } = null;
 
-        public static ConfigurationFile Read(string filePath)
+        public static ConfigurationFile Read(string filePath, out bool created)
         {
-            if (!File.Exists(Path.Combine(filePath, "config.json"))) new ConfigurationFile().Save(filePath);
+            var path = Path.Combine(filePath, "config.json");
+            created = !File.Exists(path);
+            if (created)
+            {
+                var config = new ConfigurationFile();
+                config.Save(filePath);
+                return config;
+            }
 
-            return JsonSerializer.Deserialize<ConfigurationFile>(File.ReadAllText(Path.Combine(filePath, "config.json"))) ?? throw new Exception();
+            return JsonSerializer.Deserialize<ConfigurationFile>(File.ReadAllText(path)) ?? throw new Exception();
         }
 
         public void Save(string filePath)

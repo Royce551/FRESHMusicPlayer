@@ -70,7 +70,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     private readonly SingleInstanceHandler singleInstance;
 
-    public MainViewModel(MainWindow mainWindow, string[] initialFiles, ConfigurationFile config)
+    public MainViewModel(MainWindow mainWindow, string[] initialFiles, ConfigurationFile config, bool firstRun)
     {
         MainWindow = mainWindow;
         Config = config;
@@ -118,7 +118,8 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
         Notifications.CollectionChanged += Notifications_CollectionChanged;
 
-        if (Config.Page != Page.Fullscreen) NavigateTo(Config.Page);
+        if (firstRun) ShowPage(Page.FirstTimeSetup, null, true);
+        else if (Config.Page != Page.Fullscreen) NavigateTo(Config.Page);
         else NavigateTo(Page.Import);
 
         if (initialFiles.Length > 0)
@@ -897,7 +898,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         forwardLog.Clear();
     }
 
-    private static ViewModelBase CreatePageViewModel(Page pageType, object? args) => pageType switch
+    private ViewModelBase CreatePageViewModel(Page pageType, object? args) => pageType switch
     {
         Page.Tracks => new TracksViewModel(),
         Page.Artists => new ArtistsViewModel(args as string),
@@ -905,6 +906,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         Page.Import => new ImportViewModel(),
         Page.Playlists => new PlaylistsViewModel(),
         Page.Fullscreen => new FullscreenViewModel(),
+        Page.FirstTimeSetup => new FirstTimeSetupViewModel(this),
         _ => throw new InvalidOperationException()
     };
 
@@ -918,6 +920,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             ImportViewModel => new ImportView(),
             PlaylistsViewModel => new PlaylistsView(),
             FullscreenViewModel => new FullscreenView(),
+            FirstTimeSetupViewModel => new FirstTimeSetupView(),
             QueueViewModel => new QueueView(),
             SettingsViewModel => new SettingsView(),
             TrackInfoViewModel => new TrackInfoView(),
@@ -963,7 +966,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         SelectedView = view;
         selectedViewModel = page;
 
-        Config.Page = pageType;
+        if (pageType != Page.FirstTimeSetup) Config.Page = pageType;
 
         OnPropertyChanged(nameof(TracksTabFontWeight));
         OnPropertyChanged(nameof(ArtistsTabFontWeight));
@@ -1317,7 +1320,8 @@ public enum Page
     Albums,
     Playlists,
     Import,
-    Fullscreen
+    Fullscreen,
+    FirstTimeSetup
 }
 
 public class CombineMarginsConverter : IMultiValueConverter

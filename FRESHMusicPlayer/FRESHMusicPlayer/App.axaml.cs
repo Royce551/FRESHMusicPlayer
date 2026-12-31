@@ -47,7 +47,7 @@ public partial class App : Application
         //BindingPlugins.DataValidators.RemoveAt(0);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var config = ConfigurationFile.Read(Path.Combine(DataFolderLocation, "Configuration"));
+            var config = ConfigurationFile.Read(Path.Combine(DataFolderLocation, "Configuration"), out var firstRun);
             config.IsActive = true;
             UpdateRequestedTheme(config);
             if (config.Language != "automatic") Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo(config.Language);
@@ -65,7 +65,7 @@ public partial class App : Application
             else
             {
                 var mainWindow = new MainWindow();
-                mainWindow.DataContext = new MainViewModel(mainWindow, initialFiles, config);
+                mainWindow.DataContext = new MainViewModel(mainWindow, initialFiles, config, firstRun);
                 desktop.MainWindow = mainWindow;
             }
         }

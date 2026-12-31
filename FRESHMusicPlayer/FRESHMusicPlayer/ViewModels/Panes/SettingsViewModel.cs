@@ -30,18 +30,20 @@ namespace FRESHMusicPlayer.ViewModels
         {
             MainView = mainView;
 
-            initialSelectedLanguageIndex = MainView.Config.Language switch
-            {
-                "automatic" => 0,
-                "en" => 1,
-                "vi" => 2,
-                "nl" => 3,
-                _ => 0
-            };
+            initialSelectedLanguageIndex = GetLanguageIndex(MainView.Config.Language);
             selectedLanguageIndex = initialSelectedLanguageIndex;
 
             UpdateLastFMStatus();
         }
+
+        protected static int GetLanguageIndex(string language) => language switch
+        {
+            "automatic" => 0,
+            "en" => 1,
+            "vi" => 2,
+            "nl" => 3,
+            _ => 0
+        };
 
         public override void AfterPageLoaded()
         {

@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:resx="using:FRESHMusicPlayer.Properties"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:vm="using:FRESHMusicPlayer.ViewModels"
+			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+			 x:Class="FRESHMusicPlayer.Views.FirstTimeSetupView" Background="{DynamicResource BackgroundColor}"
+			 x:DataType="vm:FirstTimeSetupViewModel">
+	<UserControl.Styles>
+		<Style Selector="TextBlock">
+			<Setter Property="TextWrapping" Value="Wrap"/>
+		</Style>
+	</UserControl.Styles>
+
+	<ScrollViewer>
+		<StackPanel Margin="10">
+			<TextBlock Text="{Binding WelcomeText}" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
+			<TextBlock Text="{x:Static resx:Resources.FIRSTTIMESETUP_IMPORTSETTINGS}" IsVisible="{Binding CanImportSettings}"/>
+			<Button Classes="controlcolored" Content="{x:Static resx:Resources.IMPORT_TITLE}" Command="{Binding ImportSettingsAsync}" IsVisible="{Binding CanImportSettings}" Margin="0,5,0,20"/>
+
+			<WrapPanel HorizontalAlignment="Left" ItemSpacing="50" LineSpacing="10">
+				<StackPanel Spacing="5" MaxWidth="750">
+					<DockPanel HorizontalAlignment="Stretch">
+						<TextBlock DockPanel.Dock="Left" Text="{x:Static resx:Resources.SETTINGS_LANGUAGE}" VerticalAlignment="Center"/>
+						<ComboBox HorizontalAlignment="Right" SelectedIndex="{Binding SelectedLanguageIndex}">
+							<ComboBox.Items>
+								<TextBlock Text="{x:Static resx:Resources.SETTINGS_LANGUAGE_AUTOMATIC}"/>
+								<TextBlock Text="English"/>
+								<TextBlock Text="Tiếng Việt"/>
+								<TextBlock Text="Nederlands"/>
+							</ComboBox.Items>
+						</ComboBox>
+					</DockPanel>
+					<TextBlock Text="{x:Static resx:Resources.SETTINGS_RESTARTFMP}" IsVisible="{Binding LanguageChanged}" Margin="0,0,0,10"/>
+
+					<TextBlock Text="{x:Static resx:Resources.SETTINGS_AUTOIMPORT}" FontWeight="Bold" FontSize="16" Margin="0,10,0,0"/>
+					<TextBlock Text="{x:Static resx:Resources.FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION}" FontSize="14"/>
+					<ListBox ItemsSource="{Binding AutoImportFolders}" SelectionMode="Single" MinHeight="25">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:AutoImportFolderViewModel">
+								<Grid ColumnDefinitions="*,Auto" Background="Transparent">
+									<TextBlock Grid.Column="0" FontSize="14" Text="{Binding Path}"/>
+									<Button Grid.Column="1" HorizontalAlignment="Right" FontSize="14" Content="{x:Static resx:Resources.SETTINGS_AUTOIMPORT_REMOVE}" Command="{Binding Remove}" IsTabStop="True"/>
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+					<Button Content="{x:Static resx:Resources.SETTINGS_AUTOIMPORT_ADD}" Command="{Binding AddAutoImportFolderAsync}"/>
+
+					<TextBlock Text="{x:Static resx:Resources.FIRSTTIMESETUP_QUEUESTYLE}" FontWeight="Bold" FontSize="16" Margin="0,10,0,0"/>
+					<RadioButton GroupName="QueueStyle" Content="{x:Static resx:Resources.SETTINGS_AUTOQUEUE}" IsChecked="{Binding MainView.Config.AutoQueue}"/>
+					<TextBlock Text="{x:Static resx:Resources.SETTINGS_AUTOQUEUE_DESCRIPTION}" Margin="40,0,0,0"/>
+
+					<RadioButton GroupName="QueueStyle" Content="{x:Static resx:Resources.FIRSTTIMESETUP_CLASSICQUEUE}" IsChecked="{Binding !MainView.Config.AutoQueue}"/>
+					<TextBlock Text="{x:Static resx:Resources.FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION}" Margin="40,0,0,0"/>
+
+					<TextBlock Text="{x:Static resx:Resources.SETTINGS_THEME}" FontWeight="Bold" FontSize="16" Margin="0,10,0,0"/>
+					<RadioButton GroupName="Theme" Content="{x:Static resx:Resources.SETTINGS_THEME_SYSTEM}" IsChecked="True"/>
+					<RadioButton GroupName="Theme" Content="{x:Static resx:Resources.SETTINGS_THEME_LIGHT}" IsChecked="{Binding MainView.Config.PreferLightTheme}"/>
+					<RadioButton GroupName="Theme" Content="{x:Static resx:Resources.SETTINGS_THEME_DARK}" IsChecked="{Binding MainView.Config.PreferDarkTheme}"/>
+
+					<TextBlock Text="{x:Static resx:Resources.FIRSTTIMESETUP_MORESETTINGS}" Margin="0,10,0,0"/>
+					<Button Classes="controlcolored" Content="{x:Static resx:Resources.FIRSTTIMESETUP_CONTINUE}" Command="{Binding Continue}"/>
+				</StackPanel>
+			</WrapPanel>
+		</StackPanel>
+
+	</ScrollViewer>
+</UserControl>

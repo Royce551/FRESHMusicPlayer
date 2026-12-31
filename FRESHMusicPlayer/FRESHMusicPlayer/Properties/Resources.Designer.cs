@@ -1758,5 +1758,53 @@ namespace FRESHMusicPlayer.Properties {
                 return ResourceManager.GetString("TAGEDITOR_NORESULTS", resourceCulture);
             }
         }
+
+        public static string FIRSTTIMESETUP_WELCOME {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_WELCOME", resourceCulture);
+            }
+        }
+
+        public static string FIRSTTIMESETUP_IMPORTSETTINGS {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_IMPORTSETTINGS", resourceCulture);
+            }
+        }
+
+        public static string FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        public static string FIRSTTIMESETUP_QUEUESTYLE {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_QUEUESTYLE", resourceCulture);
+            }
+        }
+
+        public static string FIRSTTIMESETUP_CLASSICQUEUE {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_CLASSICQUEUE", resourceCulture);
+            }
+        }
+
+        public static string FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        public static string FIRSTTIMESETUP_MORESETTINGS {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_MORESETTINGS", resourceCulture);
+            }
+        }
+
+        public static string FIRSTTIMESETUP_CONTINUE {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_CONTINUE", resourceCulture);
+            }
+        }
     }
 }

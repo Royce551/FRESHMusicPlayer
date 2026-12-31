@@ -297,6 +297,17 @@ public partial class MainWindow : Window
                     DisplayAsToast = true,
                     ToastDisplayTime = TimeSpan.FromMinutes(1)
                 });
+                viewModel.Notifications.Add(new Handlers.Notification(viewModel)
+                {
+                    ButtonText = "Open first time setup",
+                    OnButtonClicked = () =>
+                    {
+                        viewModel.NavigateTo(ViewModels.Page.FirstTimeSetup);
+                        return false;
+                    },
+                    DisplayAsToast = true,
+                    ToastDisplayTime = TimeSpan.FromMinutes(1)
+                });
                 break;
         }
     }
