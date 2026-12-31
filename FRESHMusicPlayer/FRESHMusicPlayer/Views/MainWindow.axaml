@@ -108,7 +108,7 @@
         <Setter Property="Margin" Value="-64, 0, 0, 0"/>
       </KeyFrame>
     </Animation>
-    <Animation x:Key="SetProgressTo0" x:SetterTargetType="Slider" Duration="0:0:.750" Easing="ExponentialEaseInOut" FillMode="Forward">
+    <Animation x:Key="SetProgressTo0" x:SetterTargetType="Slider" Duration="0:0:.750" Easing="ExponentialEaseInOut">
       <KeyFrame Cue="100%">
         <Setter Property="Value" Value="0"/>
       </KeyFrame>

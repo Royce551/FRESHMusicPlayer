@@ -92,7 +92,7 @@
                       Grid.ColumnSpan="3"
                       Minimum="{TemplateBinding Minimum}"
                       Maximum="{TemplateBinding Maximum}"
-                      Value="{TemplateBinding Value, Mode=TwoWay}"
+                      Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                       IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
                       Orientation="Horizontal">
                     <Track.DecreaseButton>

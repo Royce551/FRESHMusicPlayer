@@ -285,7 +285,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         else
         {
             Player.CurrentTime = TimeSpan.FromSeconds(0);
-            await AnimateProgressTo0Async();
+            await ResetProgressAsync();
         }
     }
 
@@ -373,7 +373,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
         var time = Player.CurrentTime;
         var totalTime = Player.TotalTime;
-        TotalTimeSeconds = totalTime.TotalSeconds;
 
         var currentTimeString = time.ToString(time.TotalHours >= 1 ? @"h\:mm\:ss" : @"mm\:ss");
         string totalTimeString;
@@ -389,10 +388,13 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
         if (Config.ShowTimeInWindow) WindowTitle = $"{currentTimeString}/{totalTimeString} - {WindowName}";
 
-        OnPropertyChanged(nameof(CurrentTimeSeconds));
+        if (!MainWindow.ProgressSliderIsAnimating)
+        {
+            TotalTimeSeconds = totalTime.TotalSeconds;
+            OnPropertyChanged(nameof(CurrentTimeSeconds));
+        }
 
         Player.AvoidNextQueue = false;
-        ProgressTimer.Start();
     }
 
     public void ToggleShowRemainingTime()
@@ -476,7 +478,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         return true;
     }
 
-    private async void Player_SongStopped(object? sender, PlaybackStoppedEventArgs e)
+    private void Player_SongStopped(object? sender, PlaybackStoppedEventArgs e)
     {
         ProgressTimer.Stop();
 
@@ -484,8 +486,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         {
             WindowTitle = WindowName;
             SetCoverArtVisibility(false);
-            await AnimateProgressTo0Async();
-            OnPropertyChanged(nameof(CurrentTimeSeconds));
+            _ = ResetProgressAsync();
             ProgressIndicator1 = ProgressIndicator2 = "00:00";
             Title = Artist = Properties.Resources.MAINWINDOW_NOTHINGPLAYING;
             CoverArt = null;
@@ -503,7 +504,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     private IMetadataProvider? previousMetadata;
 
-    private async void Player_SongChanged(object? sender, EventArgs e)
+    private void Player_SongChanged(object? sender, EventArgs e)
     {
         if (!Player.FileLoaded)
         {
@@ -540,11 +541,18 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
         MainWindow.UpdateIconStates();
 
-        await AnimateProgressTo0Async();
-
-        TotalTimeSeconds = Player.TotalTime.TotalSeconds;
-        ProgressTimer.Start();  
+        ProgressTimer.Start();
+        _ = ResetProgressAsync();
     }
+
+    private async Task ResetProgressAsync()
+    {
+        if (MainWindow.ProgressSliderIsAnimating) return;
+        await MainWindow.AnimateProgressTo0Async();
+        if (Player.FileLoaded) TotalTimeSeconds = Player.TotalTime.TotalSeconds;
+        OnPropertyChanged(nameof(CurrentTimeSeconds));
+    }
+
     public event EventHandler<EventArgs>? CoverArtChanged;
 
     private async Task LoadCoverArtAsync()
@@ -595,11 +603,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     }
 
     public bool IsDragging { get; set; } = false;
-
-    private async Task AnimateProgressTo0Async()
-    {
-        await MainWindow.AnimateProgressTo0Async();
-    }
 
     private void Player_SongLoading(object? sender, EventArgs e)
     {

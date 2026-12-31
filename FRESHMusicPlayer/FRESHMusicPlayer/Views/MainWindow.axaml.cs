@@ -3,7 +3,6 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
@@ -14,7 +13,6 @@ using FRESHMusicPlayer.Utilities;
 using FRESHMusicPlayer.ViewModels;
 using SIADL.Avalonia.Dialogs;
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reactive;
@@ -33,8 +31,6 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, root_TunnelingKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, root_TunnelingKeyUp, Avalonia.Interactivity.RoutingStrategies.Tunnel);
     }
-
-    public bool ProgressSliderIsAnimating => ProgressSlider.IsAnimating(RangeBase.ValueProperty);
 
     private MainViewModel viewModel => (DataContext as MainViewModel)!;
 
@@ -157,10 +153,28 @@ public partial class MainWindow : Window
         }
     }
 
+    private CancellationTokenSource? progressAnimation;
+
+    public bool ProgressSliderIsAnimating => progressAnimation is not null;
+
     public async Task AnimateProgressTo0Async()
     {
-        var animation = (Animation?)Resources["SetProgressTo0"]!;
-        await animation.RunAsync(ProgressSlider);
+        if (ProgressSlider.Value == 0 || viewModel.IsDragging) return;
+
+        using var cancellation = new CancellationTokenSource();
+        progressAnimation = cancellation;
+        try
+        {
+            var animation = (Animation)Resources["SetProgressTo0"]!;
+            await animation.RunAsync(ProgressSlider, cancellation.Token);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            progressAnimation = null;
+        }
     }
 
     private void Window_PointerWheelChanged(object? sender, Avalonia.Input.PointerWheelEventArgs e)
@@ -195,6 +209,7 @@ public partial class MainWindow : Window
 
     private void ProgressSlider_PointerPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
     {
+        progressAnimation?.Cancel();
         viewModel.IsDragging = true;
     }
 
