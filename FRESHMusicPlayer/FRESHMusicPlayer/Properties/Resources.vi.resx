@@ -280,6 +280,9 @@
   <data name="SETTINGS_LANGUAGE_AUTOMATIC" xml:space="preserve">
     <value></value>
   </data>
+  <data name="SETTINGS_PLAYTIMELOGGING" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="SETTINGS_AUTOQUEUE" xml:space="preserve">
     <value></value>
   </data>

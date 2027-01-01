@@ -37,9 +37,9 @@
 					</DockPanel>
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_RESTARTFMP}" IsVisible="{Binding LanguageChanged}" Margin="0,0,0,10"/>
 
-					<!--<CheckBox Content="Playtime logging"/>-->
 					<CheckBox Content="{x:Static resx:Resources.SETTINGS_AUTOQUEUE}" IsChecked="{Binding MainView.Config.AutoQueue}"/>
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_AUTOQUEUE_DESCRIPTION}" FontSize="10" Foreground="{DynamicResource SecondaryTextColor}"/>
+					<CheckBox Content="{x:Static resx:Resources.SETTINGS_PLAYTIMELOGGING}" IsChecked="{Binding MainView.Config.PlaytimeLogging}"/>
 
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_AUTOIMPORT}" FontWeight="Bold" FontSize="16"/>
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_AUTOIMPORT_DESCRIPTION}" FontSize="14"/>

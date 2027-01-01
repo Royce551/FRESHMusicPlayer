@@ -47,6 +47,10 @@ namespace FRESHMusicPlayer.Handlers
 
         [ObservableProperty]
         [NotifyPropertyChangedRecipients]
+        public partial bool PlaytimeLogging { get; set; }
+
+        [ObservableProperty]
+        [NotifyPropertyChangedRecipients]
         public partial bool IntegrateDiscordRichPresence { get; set; } = false;
 
         [ObservableProperty]

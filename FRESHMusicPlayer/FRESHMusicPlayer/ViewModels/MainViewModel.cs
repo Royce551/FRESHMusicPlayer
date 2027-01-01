@@ -871,6 +871,9 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     public void HandleAppClosing()
     {
         singleInstance.Dispose();
+        foreach (var integration in PlaybackIntegrations.ToArray())
+            StopIntegration(integration);
+
         Config.PersistenceQueue = [.. Player.Queue.Queue];
         Config.PersistenceQueuePosition = Player.Queue.Position;
         Config.PersistenceRepeatMode = Player.Queue.RepeatMode;
@@ -1142,6 +1145,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
 
     private void StartIntegrations()
     {
+        if (Config.PlaytimeLogging) StartIntegration(new PlaytimeLoggingIntegration(Player, App.DataFolderLocation));
         if (Config.IntegrateDiscordRichPresence) StartIntegration(new DiscordIntegration(HttpClient));
         if (Config.IntegrateLastFM) StartIntegration(new LastFMIntegration(this));
     }
@@ -1152,33 +1156,38 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             PlaybackIntegrations.Add(integration);
     }
 
+    private void StopIntegration(IPlaybackIntegration integration)
+    {
+        PlaybackIntegrations.Remove(integration);
+        try
+        {
+            integration.Close();
+        }
+        catch (Exception ex)
+        {
+            LoggingHandler.Log($"Could not close {integration.GetType().Name}: {ex}");
+        }
+    }
+
     public void Receive(PropertyChangedMessage<bool> message)
     {
-        if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.IntegrateDiscordRichPresence) })
+        if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.PlaytimeLogging) })
+        {
+            if (Config.PlaytimeLogging) StartIntegration(new PlaytimeLoggingIntegration(Player, App.DataFolderLocation));
+            else if (PlaybackIntegrations.OfType<PlaytimeLoggingIntegration>().FirstOrDefault() is { } integration)
+                StopIntegration(integration);
+        }
+        else if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.IntegrateDiscordRichPresence) })
         {
             if (Config.IntegrateDiscordRichPresence) StartIntegration(new DiscordIntegration(HttpClient));
-            else
-            {
-                var discordIntegration = PlaybackIntegrations.OfType<DiscordIntegration>().FirstOrDefault();
-                if (discordIntegration != null)
-                {
-                    discordIntegration.Close();
-                    PlaybackIntegrations.Remove(discordIntegration);
-                }
-            }
+            else if (PlaybackIntegrations.OfType<DiscordIntegration>().FirstOrDefault() is { } integration)
+                StopIntegration(integration);
         }
         else if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.IntegrateLastFM) })
         {
             if (Config.IntegrateLastFM) StartIntegration(new LastFMIntegration(this));
-            else
-            {
-                var lastFMIntegration = PlaybackIntegrations.OfType<LastFMIntegration>().FirstOrDefault();
-                if (lastFMIntegration != null)
-                {
-                    lastFMIntegration.Close();
-                    PlaybackIntegrations.Remove(lastFMIntegration);
-                }
-            }
+            else if (PlaybackIntegrations.OfType<LastFMIntegration>().FirstOrDefault() is { } integration)
+                StopIntegration(integration);
         }
         else if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.PreferDarkTheme) } or { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.PreferLightTheme) })
             App.UpdateRequestedTheme(Config);

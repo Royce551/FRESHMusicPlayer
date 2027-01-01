@@ -32,6 +32,7 @@ public partial class FirstTimeSetupViewModel : SettingsViewModel
         config.ShowRemainingTime = settings.ShowRemainingProgress;
         config.WindowsShowProgressInTaskbar = settings.ShowProgressInTaskbar;
         config.AutoQueue = settings.AutoQueue;
+        config.PlaytimeLogging = settings.PlaybackTracking;
         config.PreferLightTheme = settings.Theme == 0;
         config.PreferDarkTheme = settings.Theme == 1;
         config.PreferCoverArtSeekBar = settings.AccentColor == 6;
@@ -72,6 +73,7 @@ public partial class FirstTimeSetupViewModel : SettingsViewModel
     private record WpfSettings(
         string Language = "automatic",
         bool ShowTimeInWindow = false,
+        bool PlaybackTracking = false,
         bool ShowRemainingProgress = false,
         bool ShowProgressInTaskbar = false,
         bool AutoQueue = true,

@@ -995,6 +995,15 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Playtime logging.
+        /// </summary>
+        public static string SETTINGS_PLAYTIMELOGGING {
+            get {
+                return ResourceManager.GetString("SETTINGS_PLAYTIMELOGGING", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Auto queue.
         /// </summary>
         public static string SETTINGS_AUTOQUEUE {

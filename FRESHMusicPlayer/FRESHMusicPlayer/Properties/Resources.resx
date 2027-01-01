@@ -342,6 +342,9 @@
   <data name="SETTINGS_LANGUAGE_AUTOMATIC" xml:space="preserve">
     <value>Automatic</value>
   </data>
+  <data name="SETTINGS_PLAYTIMELOGGING" xml:space="preserve">
+    <value>Playtime logging</value>
+  </data>
   <data name="SETTINGS_AUTOQUEUE" xml:space="preserve">
     <value>Auto queue</value>
   </data>
