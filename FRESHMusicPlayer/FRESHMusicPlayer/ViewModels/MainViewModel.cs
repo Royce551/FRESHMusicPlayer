@@ -127,7 +127,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
             Player.Queue.Add(initialFiles);
             _ = Player.PlayAsync();
         }
-        else if (Config.PersistenceQueue != null)
+        else if (Config.PersistenceQueue is { Length: > 0 })
         {
             Player.Queue.Clear();
             Player.Queue.Add(Config.PersistenceQueue);

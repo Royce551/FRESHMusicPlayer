@@ -39,7 +39,7 @@
 
 					<CheckBox Content="{x:Static resx:Resources.SETTINGS_AUTOQUEUE}" IsChecked="{Binding MainView.Config.AutoQueue}"/>
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_AUTOQUEUE_DESCRIPTION}" FontSize="10" Foreground="{DynamicResource SecondaryTextColor}"/>
-					<CheckBox Content="{x:Static resx:Resources.SETTINGS_PLAYTIMELOGGING}" IsChecked="{Binding MainView.Config.PlaytimeLogging}"/>
+					<CheckBox Content="{x:Static resx:Resources.SETTINGS_PLAYTIMELOGGING}" IsChecked="{Binding MainView.Config.PlaytimeLogging}" Margin="0,5,0,0"/>
 
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_AUTOIMPORT}" FontWeight="Bold" FontSize="16"/>
 					<TextBlock Text="{x:Static resx:Resources.SETTINGS_AUTOIMPORT_DESCRIPTION}" FontSize="14"/>

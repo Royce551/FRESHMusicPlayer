@@ -704,7 +704,8 @@ Newly added tracks won't show in the artists or albums tabs until processing is 
     <value>Import your settings from FRESHMusicPlayer 12?</value>
   </data>
   <data name="FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION" xml:space="preserve">
-    <value>If you have any dedicated music folders, add them here, and FMP will automatically import all audio files from the folders.&#10;(You can also import individual tracks without importing the folder by drag and dropping them.)</value>
+    <value>If you have any dedicated music folders, add them here, and FMP will automatically import all of their audio files
+(You can also import individual tracks without importing folders by drag and dropping them)</value>
   </data>
   <data name="FIRSTTIMESETUP_QUEUESTYLE" xml:space="preserve">
     <value>Queue Style</value>

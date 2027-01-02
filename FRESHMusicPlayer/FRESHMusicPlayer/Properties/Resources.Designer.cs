@@ -212,7 +212,7 @@ namespace FRESHMusicPlayer.Properties {
                 return ResourceManager.GetString("CONTROLS_OPEN_STREAM", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Open in Tag Editor.
         /// </summary>
@@ -304,6 +304,97 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Image Files.
+        /// </summary>
+        public static string FILEFILTER_IMAGEFILES {
+            get {
+                return ResourceManager.GetString("FILEFILTER_IMAGEFILES", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other.
+        /// </summary>
+        public static string FILEFILTER_OTHER {
+            get {
+                return ResourceManager.GetString("FILEFILTER_OTHER", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you have any dedicated music folders, add them here, and FMP will automatically import all of their audio files
+        ///(You can also import individual tracks without importing folders by drag and dropping them).
+        /// </summary>
+        public static string FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Classic queue.
+        /// </summary>
+        public static string FIRSTTIMESETUP_CLASSICQUEUE {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_CLASSICQUEUE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Playing a track will only add that one track to the queue.
+        /// </summary>
+        public static string FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue.
+        /// </summary>
+        public static string FIRSTTIMESETUP_CONTINUE {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_CONTINUE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import your settings from FRESHMusicPlayer 12?.
+        /// </summary>
+        public static string FIRSTTIMESETUP_IMPORTSETTINGS {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_IMPORTSETTINGS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More settings in the settings pane (top right).
+        /// </summary>
+        public static string FIRSTTIMESETUP_MORESETTINGS {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_MORESETTINGS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Queue Style.
+        /// </summary>
+        public static string FIRSTTIMESETUP_QUEUESTYLE {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_QUEUESTYLE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Welcome to {0}.
+        /// </summary>
+        public static string FIRSTTIMESETUP_WELCOME {
+            get {
+                return ResourceManager.GetString("FIRSTTIMESETUP_WELCOME", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Focus mode.
         /// </summary>
         public static string FULLSCREEN_FOCUSMODE {
@@ -356,7 +447,7 @@ namespace FRESHMusicPlayer.Properties {
                 return ResourceManager.GetString("LIBRARY_ADD_TO_PLAYLIST", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Disc {0}.
         /// </summary>
@@ -399,6 +490,15 @@ namespace FRESHMusicPlayer.Properties {
         public static string LYRICS_RESUME_AUTOSCROLL {
             get {
                 return ResourceManager.GetString("LYRICS_RESUME_AUTOSCROLL", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Untimed Lyrics.
+        /// </summary>
+        public static string LYRICS_UNTIMEDLYRICS {
+            get {
+                return ResourceManager.GetString("LYRICS_UNTIMEDLYRICS", resourceCulture);
             }
         }
         
@@ -480,6 +580,69 @@ namespace FRESHMusicPlayer.Properties {
         public static string MAINWINDOW_TRACKS {
             get {
                 return ResourceManager.GetString("MAINWINDOW_TRACKS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Close.
+        /// </summary>
+        public static string MENUBAR_CLOSE {
+            get {
+                return ResourceManager.GetString("MENUBAR_CLOSE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Exit.
+        /// </summary>
+        public static string MENUBAR_EXIT {
+            get {
+                return ResourceManager.GetString("MENUBAR_EXIT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _File.
+        /// </summary>
+        public static string MENUBAR_FILE {
+            get {
+                return ResourceManager.GetString("MENUBAR_FILE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _New Window.
+        /// </summary>
+        public static string MENUBAR_NEWWINDOW {
+            get {
+                return ResourceManager.GetString("MENUBAR_NEWWINDOW", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Open....
+        /// </summary>
+        public static string MENUBAR_OPEN {
+            get {
+                return ResourceManager.GetString("MENUBAR_OPEN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Save.
+        /// </summary>
+        public static string MENUBAR_SAVE {
+            get {
+                return ResourceManager.GetString("MENUBAR_SAVE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Tag Sources.
+        /// </summary>
+        public static string MENUBAR_TAGSOURCES {
+            get {
+                return ResourceManager.GetString("MENUBAR_TAGSOURCES", resourceCulture);
             }
         }
         
@@ -995,15 +1158,6 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Playtime logging.
-        /// </summary>
-        public static string SETTINGS_PLAYTIMELOGGING {
-            get {
-                return ResourceManager.GetString("SETTINGS_PLAYTIMELOGGING", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Auto queue.
         /// </summary>
         public static string SETTINGS_AUTOQUEUE {
@@ -1274,6 +1428,15 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Playtime logging.
+        /// </summary>
+        public static string SETTINGS_PLAYTIMELOGGING {
+            get {
+                return ResourceManager.GetString("SETTINGS_PLAYTIMELOGGING", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Normalize by album.
         /// </summary>
         public static string SETTINGS_REPLAYGAIN_ALBUM {
@@ -1454,11 +1617,173 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Album Artist.
+        /// </summary>
+        public static string TAGEDITOR_ALBUMARTIST {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_ALBUMARTIST", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Artist.
+        /// </summary>
+        public static string TAGEDITOR_ARTIST {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_ARTIST", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The changes will be applied when you play a new track..
+        /// </summary>
+        public static string TAGEDITOR_BACKGROUNDSAVE {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_BACKGROUNDSAVE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Composer.
+        /// </summary>
+        public static string TAGEDITOR_COMPOSER {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_COMPOSER", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cover Art.
+        /// </summary>
+        public static string TAGEDITOR_COVERART {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_COVERART", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disc Total.
+        /// </summary>
+        public static string TAGEDITOR_DISCTOTAL {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_DISCTOTAL", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import.
+        /// </summary>
+        public static string TAGEDITOR_IMPORT {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_IMPORT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There are multiple search results for this album. Which one do you want?.
+        /// </summary>
+        public static string TAGEDITOR_INTEGRATIONDISAMBIGUATION {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_INTEGRATIONDISAMBIGUATION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No cover art present.
+        /// </summary>
+        public static string TAGEDITOR_NOCOVERART {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_NOCOVERART", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You aren&apos;t connected to the internet :(.
+        /// </summary>
+        public static string TAGEDITOR_NOINTERNET {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_NOINTERNET", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No results were found for this album :(.
+        /// </summary>
+        public static string TAGEDITOR_NORESULTS {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_NORESULTS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open Audio File.
+        /// </summary>
+        public static string TAGEDITOR_OPEN_AUDIO_FILE {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_OPEN_AUDIO_FILE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string TAGEDITOR_SAVE {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_SAVE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save changes to &quot;{0}&quot;?.
+        /// </summary>
+        public static string TAGEDITOR_SAVECHANGES {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_SAVECHANGES", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Title.
+        /// </summary>
+        public static string TAGEDITOR_TITLE {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_TITLE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Track Total.
+        /// </summary>
+        public static string TAGEDITOR_TRACKTOTAL {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_TRACKTOTAL", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRESHMusicPlayer Tag Editor.
+        /// </summary>
+        public static string TAGEDITOR_WINDOWTITLE {
+            get {
+                return ResourceManager.GetString("TAGEDITOR_WINDOWTITLE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Album.
         /// </summary>
         public static string TRACKINFO_ALBUM {
             get {
                 return ResourceManager.GetString("TRACKINFO_ALBUM", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Album Info.
+        /// </summary>
+        public static string TRACKINFO_ALBUMINFO {
+            get {
+                return ResourceManager.GetString("TRACKINFO_ALBUMINFO", resourceCulture);
             }
         }
         
@@ -1517,195 +1842,6 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Year.
-        /// </summary>
-        public static string TRACKINFO_YEAR {
-            get {
-                return ResourceManager.GetString("TRACKINFO_YEAR", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Image Files.
-        /// </summary>
-        public static string FILEFILTER_IMAGEFILES {
-            get {
-                return ResourceManager.GetString("FILEFILTER_IMAGEFILES", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Other.
-        /// </summary>
-        public static string FILEFILTER_OTHER {
-            get {
-                return ResourceManager.GetString("FILEFILTER_OTHER", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Untimed Lyrics.
-        /// </summary>
-        public static string LYRICS_UNTIMEDLYRICS {
-            get {
-                return ResourceManager.GetString("LYRICS_UNTIMEDLYRICS", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to _Close.
-        /// </summary>
-        public static string MENUBAR_CLOSE {
-            get {
-                return ResourceManager.GetString("MENUBAR_CLOSE", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to _File.
-        /// </summary>
-        public static string MENUBAR_FILE {
-            get {
-                return ResourceManager.GetString("MENUBAR_FILE", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to _Open...
-        /// </summary>
-        public static string MENUBAR_OPEN {
-            get {
-                return ResourceManager.GetString("MENUBAR_OPEN", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to _Save.
-        /// </summary>
-        public static string MENUBAR_SAVE {
-            get {
-                return ResourceManager.GetString("MENUBAR_SAVE", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Album Artist.
-        /// </summary>
-        public static string TAGEDITOR_ALBUMARTIST {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_ALBUMARTIST", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The changes will be applied when you play a new track.
-        /// </summary>
-        public static string TAGEDITOR_BACKGROUNDSAVE {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_BACKGROUNDSAVE", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Composer.
-        /// </summary>
-        public static string TAGEDITOR_COMPOSER {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_COMPOSER", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Cover Art.
-        /// </summary>
-        public static string TAGEDITOR_COVERART {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_COVERART", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Disc Total.
-        /// </summary>
-        public static string TAGEDITOR_DISCTOTAL {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_DISCTOTAL", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to No cover art present.
-        /// </summary>
-        public static string TAGEDITOR_NOCOVERART {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_NOCOVERART", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Open Audio File.
-        /// </summary>
-        public static string TAGEDITOR_OPEN_AUDIO_FILE {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_OPEN_AUDIO_FILE", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Save.
-        /// </summary>
-        public static string TAGEDITOR_SAVE {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_SAVE", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Save changes to "{0}"?
-        /// </summary>
-        public static string TAGEDITOR_SAVECHANGES {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_SAVECHANGES", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Title.
-        /// </summary>
-        public static string TAGEDITOR_TITLE {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_TITLE", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Track Total.
-        /// </summary>
-        public static string TAGEDITOR_TRACKTOTAL {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_TRACKTOTAL", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to FRESHMusicPlayer Tag Editor.
-        /// </summary>
-        public static string TAGEDITOR_WINDOWTITLE {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_WINDOWTITLE", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Album Info.
-        /// </summary>
-        public static string TRACKINFO_ALBUMINFO {
-            get {
-                return ResourceManager.GetString("TRACKINFO_ALBUMINFO", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Track Info.
         /// </summary>
         public static string TRACKINFO_TRACKINFO {
@@ -1713,106 +1849,13 @@ namespace FRESHMusicPlayer.Properties {
                 return ResourceManager.GetString("TRACKINFO_TRACKINFO", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Looks up a localized string similar to Artist.
+        ///   Looks up a localized string similar to Year.
         /// </summary>
-        public static string TAGEDITOR_ARTIST {
+        public static string TRACKINFO_YEAR {
             get {
-                return ResourceManager.GetString("TAGEDITOR_ARTIST", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Import.
-        /// </summary>
-        public static string TAGEDITOR_IMPORT {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_IMPORT", resourceCulture);
-            }
-        }
-
-        public static string MENUBAR_NEWWINDOW {
-            get {
-                return ResourceManager.GetString("MENUBAR_NEWWINDOW", resourceCulture);
-            }
-        }
-
-        public static string MENUBAR_EXIT {
-            get {
-                return ResourceManager.GetString("MENUBAR_EXIT", resourceCulture);
-            }
-        }
-
-        public static string MENUBAR_TAGSOURCES {
-            get {
-                return ResourceManager.GetString("MENUBAR_TAGSOURCES", resourceCulture);
-            }
-        }
-
-        public static string TAGEDITOR_INTEGRATIONDISAMBIGUATION {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_INTEGRATIONDISAMBIGUATION", resourceCulture);
-            }
-        }
-
-        public static string TAGEDITOR_NOINTERNET {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_NOINTERNET", resourceCulture);
-            }
-        }
-
-        public static string TAGEDITOR_NORESULTS {
-            get {
-                return ResourceManager.GetString("TAGEDITOR_NORESULTS", resourceCulture);
-            }
-        }
-
-        public static string FIRSTTIMESETUP_WELCOME {
-            get {
-                return ResourceManager.GetString("FIRSTTIMESETUP_WELCOME", resourceCulture);
-            }
-        }
-
-        public static string FIRSTTIMESETUP_IMPORTSETTINGS {
-            get {
-                return ResourceManager.GetString("FIRSTTIMESETUP_IMPORTSETTINGS", resourceCulture);
-            }
-        }
-
-        public static string FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION {
-            get {
-                return ResourceManager.GetString("FIRSTTIMESETUP_AUTOIMPORT_DESCRIPTION", resourceCulture);
-            }
-        }
-
-        public static string FIRSTTIMESETUP_QUEUESTYLE {
-            get {
-                return ResourceManager.GetString("FIRSTTIMESETUP_QUEUESTYLE", resourceCulture);
-            }
-        }
-
-        public static string FIRSTTIMESETUP_CLASSICQUEUE {
-            get {
-                return ResourceManager.GetString("FIRSTTIMESETUP_CLASSICQUEUE", resourceCulture);
-            }
-        }
-
-        public static string FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION {
-            get {
-                return ResourceManager.GetString("FIRSTTIMESETUP_CLASSICQUEUE_DESCRIPTION", resourceCulture);
-            }
-        }
-
-        public static string FIRSTTIMESETUP_MORESETTINGS {
-            get {
-                return ResourceManager.GetString("FIRSTTIMESETUP_MORESETTINGS", resourceCulture);
-            }
-        }
-
-        public static string FIRSTTIMESETUP_CONTINUE {
-            get {
-                return ResourceManager.GetString("FIRSTTIMESETUP_CONTINUE", resourceCulture);
+                return ResourceManager.GetString("TRACKINFO_YEAR", resourceCulture);
             }
         }
     }
