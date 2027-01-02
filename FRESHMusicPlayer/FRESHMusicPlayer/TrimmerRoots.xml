@@ -6,6 +6,7 @@
     <type fullname="CommunityToolkit.Mvvm.Messaging.__Internals.__IMessengerExtensions" preserve="all" />
     <!-- for LiteDB -->
     <type fullname="FRESHMusicPlayer.Handlers.CachedCoverArt" preserve="all" />
+    <type fullname="FRESHMusicPlayer.Handlers.CachedMusicBrainzRelease" preserve="all" />
   </assembly>
   <assembly fullname="FRESHMusicPlayer.Core">
     <type fullname="FRESHMusicPlayer.DatabaseTrack" preserve="all" />

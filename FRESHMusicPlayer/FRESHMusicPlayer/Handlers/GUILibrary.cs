@@ -37,6 +37,8 @@ namespace FRESHMusicPlayer.Handlers
             this.viewModel = viewModel;
         }
 
+        public ILiteCollection<CachedMusicBrainzRelease> CachedMusicBrainzReleases => Database.GetCollection<CachedMusicBrainzRelease>("CachedMusicBrainzReleases");
+
         public void TriggerUpdate() => TracksUpdated?.Invoke(null, []);
 
         public override void Update(string path, IMetadataProvider newMetadata)
@@ -71,6 +73,7 @@ namespace FRESHMusicPlayer.Handlers
         {
             base.Nuke(nukePlaylists);
             Database.GetCollection<CachedCoverArt>("CachedCoverArt").DeleteAll();
+            CachedMusicBrainzReleases.DeleteAll();
             Dispatcher.UIThread.Invoke(() =>
             {
                 viewModel.Notifications.Add(new Notification(viewModel)
@@ -243,6 +246,13 @@ namespace FRESHMusicPlayer.Handlers
                 viewModel.Notifications.Add(notification);
             });
         }
+    }
+
+    public sealed class CachedMusicBrainzRelease
+    {
+        public string Id { get; set; } = string.Empty;
+        public string? ReleaseId { get; set; }
+        public DateTime LastChecked { get; set; }
     }
 
     public class CachedCoverArt

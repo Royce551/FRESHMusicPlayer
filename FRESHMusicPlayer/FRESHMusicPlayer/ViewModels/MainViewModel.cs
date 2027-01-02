@@ -1146,7 +1146,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     private void StartIntegrations()
     {
         if (Config.PlaytimeLogging) StartIntegration(new PlaytimeLoggingIntegration(Player, App.DataFolderLocation));
-        if (Config.IntegrateDiscordRichPresence) StartIntegration(new DiscordIntegration(HttpClient));
+        if (Config.IntegrateDiscordRichPresence) StartIntegration(new DiscordIntegration(HttpClient, Library));
         if (Config.IntegrateLastFM) StartIntegration(new LastFMIntegration(this));
     }
 
@@ -1179,7 +1179,7 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         }
         else if (message is { Sender: ConfigurationFile, PropertyName: nameof(ConfigurationFile.IntegrateDiscordRichPresence) })
         {
-            if (Config.IntegrateDiscordRichPresence) StartIntegration(new DiscordIntegration(HttpClient));
+            if (Config.IntegrateDiscordRichPresence) StartIntegration(new DiscordIntegration(HttpClient, Library));
             else if (PlaybackIntegrations.OfType<DiscordIntegration>().FirstOrDefault() is { } integration)
                 StopIntegration(integration);
         }

@@ -1,6 +1,7 @@
 ﻿using DiscordRPC;
 using FRESHMusicPlayer.Backends;
 using FRESHMusicPlayer.ViewModels.TagEditor.Integrations;
+using LiteDB;
 using System;
 using System.Linq;
 using System.Net.Http;
@@ -12,16 +13,16 @@ namespace FRESHMusicPlayer.Handlers.PlaybackIntegrations
 {
     public class DiscordIntegration : IPlaybackIntegration
     {
-        private DiscordRpcClient client;
-        private string largeImageKey = "icon";
+        private readonly DiscordRpcClient client;
+        private readonly GUILibrary library;
         private readonly MusicBrainzIntegration musicBrainz;
-        private string? lastAlbum;
 
-        public DiscordIntegration(HttpClient httpClient)
+        public DiscordIntegration(HttpClient httpClient, GUILibrary library)
         {
             LoggingHandler.Log("Starting Discord integration");
 
             musicBrainz = new MusicBrainzIntegration(httpClient);
+            this.library = library;
 
             client = new DiscordRpcClient("656678380283887626");
             client.Initialize();
@@ -33,7 +34,6 @@ namespace FRESHMusicPlayer.Handlers.PlaybackIntegrations
 
         public async Task UpdateAsync(IMetadataProvider track, PlaybackStatus status)
         {
-            string activity = string.Empty;
             string state = string.Empty;
             bool showPresence = false;
 
@@ -41,7 +41,6 @@ namespace FRESHMusicPlayer.Handlers.PlaybackIntegrations
             {
                 case PlaybackStatus.Playing:
                     showPresence = true;
-                    activity = "play";
                     state = string.Join(", ", track.Artists);
                     break;
                 case PlaybackStatus.Paused:
@@ -49,40 +48,22 @@ namespace FRESHMusicPlayer.Handlers.PlaybackIntegrations
                     showPresence = false;
                     break;
             }
-          
-            var updateTimeStamp = Timestamps.Now;
-
-            string? releaseId = null;
-            if (track is FileMetadataProvider file)
-                releaseId = MusicBrainzIds.ReadReleaseId(file.ATLTrack);
-
-            var hasTaggedRelease = !string.IsNullOrEmpty(releaseId);
-            if (hasTaggedRelease || track.Album != lastAlbum)
-            {
-                if (!hasTaggedRelease)
-                    releaseId = await FindReleaseAsync(track);
-
-                if (string.IsNullOrEmpty(releaseId))
-                {
-                    largeImageKey = "icon";
-                    lastAlbum = null;
-                }
-                else
-                {
-                    largeImageKey = $"https://coverartarchive.org/release/{releaseId}/front-250";
-                    if (track.Album != lastAlbum)
-                    {
-                        if (hasTaggedRelease)
-                            LoggingHandler.Log($"Discord: MusicBrainz MDID provided in file tags: using {largeImageKey}");
-                        else
-                            LoggingHandler.Log($"Discord: Cover art found: {largeImageKey}");
-                    }
-                    lastAlbum = track.Album;
-                }
-            }
 
             if (showPresence)
             {
+                string? releaseId = null;
+                if (track is FileMetadataProvider file)
+                    releaseId = MusicBrainzIds.ReadReleaseId(file.ATLTrack);
+
+                if (string.IsNullOrEmpty(releaseId))
+                    releaseId = await FindReleaseAsync(track);
+                else
+                    LoggingHandler.Log($"Discord: Using MusicBrainz release ID from tags: {releaseId}");
+
+                var largeImageKey = "icon";
+                if (!string.IsNullOrEmpty(releaseId))
+                    largeImageKey = $"https://coverartarchive.org/release/{releaseId}/front-250";
+
                 client?.SetPresence(new RichPresence
                 {
                     Details = TruncateBytes(track.Title, 120),
@@ -102,19 +83,42 @@ namespace FRESHMusicPlayer.Handlers.PlaybackIntegrations
 
         private async Task<string?> FindReleaseAsync(IMetadataProvider track)
         {
+            var album = track.Album?.Trim();
+            var artist = track.Artists.FirstOrDefault()?.Trim();
+            if (string.IsNullOrEmpty(album) || string.IsNullOrEmpty(artist)) return null;
+
+            var key = $"{artist.Length}:{artist}{album}";
             try
             {
-                LoggingHandler.Log($"Discord: Searching for cover art for {track.Album}");
+                var cached = library.CachedMusicBrainzReleases.FindById(key);
+                if (cached != null && (cached.ReleaseId != null || cached.LastChecked.ToUniversalTime() > DateTime.UtcNow.AddDays(-1)))
+                {
+                    if (cached.ReleaseId != null)
+                        LoggingHandler.Log($"Discord: Using cached MusicBrainz release ID: {cached.ReleaseId}");
+                    else
+                        LoggingHandler.Log($"Discord: Not attempting to get cover for {artist} - {album} because it failed today");
+                    return cached.ReleaseId;
+                }
+
+                LoggingHandler.Log($"Discord: Searching MusicBrainz for {artist} - {album}");
                 var results = await musicBrainz.SearchAsync($"album:{track.Album} AND artist:{track.Artists.FirstOrDefault()}");
                 if (results.Count == 0)
                 {
                     LoggingHandler.Log("Discord: Using alternative search method to find this album");
                     results = await musicBrainz.SearchAsync($"{track.Album} {string.Join(", ", track.Artists)}");
                 }
-                return results.FirstOrDefault()?.Id;
+                var releaseId = results.FirstOrDefault()?.Id;
+                library.CachedMusicBrainzReleases.Upsert(new CachedMusicBrainzRelease
+                {
+                    Id = key,
+                    ReleaseId = releaseId,
+                    LastChecked = DateTime.UtcNow
+                });
+                return releaseId;
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or LiteException)
             {
+                LoggingHandler.Log($"Discord: Cover art lookup failed: {ex.Message}");
                 return null;
             }
         }

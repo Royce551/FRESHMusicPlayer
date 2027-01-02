@@ -43,7 +43,7 @@ public partial class MusicBrainzIntegration(HttpClient httpClient) : IReleaseInt
         var url = $"{ReleaseEndpoint}?query={Uri.EscapeDataString(query)}&fmt=json";
         var response = await httpClient.GetFromJsonAsync(url, MusicBrainzJsonContext.Default.SearchResponse);
         var results = new List<ReleaseResult>();
-        foreach (var release in response?.Releases ?? [])
+        foreach (var release in response?.Releases ?? throw new JsonException())
         {
             if (string.IsNullOrEmpty(release.Id)) continue;
 
