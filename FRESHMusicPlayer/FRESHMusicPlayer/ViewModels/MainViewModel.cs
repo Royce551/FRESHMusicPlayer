@@ -977,8 +977,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
         OnPropertyChanged(nameof(AlbumsTabFontWeight));
         OnPropertyChanged(nameof(PlaylistsTabFontWeight));
         OnPropertyChanged(nameof(ImportTabFontWeight));
-        OnPropertyChanged(nameof(SetupTabFontWeight));
-        OnPropertyChanged(nameof(IsFirstTimeSetupOpen));
     }
 
     private Stack<(Page pageType, object? args, bool skipCache)> backLog = new(16);
@@ -1077,9 +1075,6 @@ public partial class MainViewModel : ViewModelBase, IRecipient<PropertyChangedMe
     public FontWeight AlbumsTabFontWeight => selectedViewModel is AlbumsViewModel ? FontWeight.Bold : FontWeight.Normal;
     public FontWeight PlaylistsTabFontWeight => selectedViewModel is PlaylistsViewModel ? FontWeight.Bold : FontWeight.Normal;
     public FontWeight ImportTabFontWeight => selectedViewModel is ImportViewModel ? FontWeight.Bold : FontWeight.Normal;
-    public FontWeight SetupTabFontWeight => IsFirstTimeSetupOpen ? FontWeight.Bold : FontWeight.Normal;
-
-    public bool IsFirstTimeSetupOpen => selectedViewModel is FirstTimeSetupViewModel;
 
     public void OpenTracksTab() => NavigateTo(Page.Tracks);
     public void OpenArtistsTab() => NavigateTo(Page.Artists);

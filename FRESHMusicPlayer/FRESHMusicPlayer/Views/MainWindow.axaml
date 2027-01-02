@@ -196,7 +196,6 @@
             <Button Content="{x:Static resx:Resources.MAINWINDOW_ARTISTS}" FontSize="16" Command="{Binding OpenArtistsTab}" Theme="{StaticResource LinkButton}" FontWeight="{Binding ArtistsTabFontWeight}"/>
             <Button Content="{x:Static resx:Resources.MAINWINDOW_ALBUMS}" FontSize="16" Command="{Binding OpenAlbumsTab}" Theme="{StaticResource LinkButton}" FontWeight="{Binding AlbumsTabFontWeight}"/>
             <Button Content="{x:Static resx:Resources.MAINWINDOW_PLAYLISTS}" FontSize="16" Command="{Binding OpenPlaylistsTab}" Theme="{StaticResource LinkButton}" FontWeight="{Binding PlaylistsTabFontWeight}"/>   
-            <Button Content="Setup" FontSize="16" Theme="{StaticResource LinkButton}" IsVisible="{Binding IsFirstTimeSetupOpen}" FontWeight="{Binding SetupTabFontWeight}"/>   
           </StackPanel>
           <StackPanel Margin="10,2" Spacing="10" Orientation="Horizontal" HorizontalAlignment="Right">
               
