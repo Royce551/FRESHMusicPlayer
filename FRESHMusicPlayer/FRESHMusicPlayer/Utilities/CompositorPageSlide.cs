@@ -93,6 +93,7 @@ public sealed class CompositorPageSlide : IPageTransition
             ArtistsView => 2,
             AlbumsView => 3,
             PlaylistsView => 4,
+            FirstTimeSetupView => 5,
             _ => -1
         };
     }
