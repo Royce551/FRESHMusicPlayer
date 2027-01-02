@@ -717,7 +717,7 @@ Newly added tracks won't show in the artists or albums tabs until processing is 
     <value>Playing a track will only add that one track to the queue</value>
   </data>
   <data name="FIRSTTIMESETUP_MORESETTINGS" xml:space="preserve">
-    <value>More settings in the settings pane (top right)</value>
+    <value>You can change these and more later in Settings</value>
   </data>
   <data name="FIRSTTIMESETUP_CONTINUE" xml:space="preserve">
     <value>Continue</value>

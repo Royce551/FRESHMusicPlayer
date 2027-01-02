@@ -23,6 +23,20 @@ public partial class FirstTimeSetupViewModel : SettingsViewModel
     [ObservableProperty]
     public partial bool CanImportSettings { get; set; } = File.Exists(Path.Combine(wpfFolder, "config.json"));
 
+    public override void AfterPageLoaded()
+    {
+        base.AfterPageLoaded();
+        MainView.SetControlsVisibility(false);
+        MainView.IsContentFullscreen = true;
+    }
+
+    public override void OnNavigatingAway()
+    {
+        base.OnNavigatingAway();
+        MainView.SetControlsVisibility(true);
+        MainView.IsContentFullscreen = false;
+    }
+
     public async Task ImportSettingsAsync()
     {
         var settings = JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(wpfFolder, "config.json")), ImportJsonContext.Default.WpfSettings)!;

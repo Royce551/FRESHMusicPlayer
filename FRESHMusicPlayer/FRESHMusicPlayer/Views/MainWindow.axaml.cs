@@ -315,7 +315,7 @@ public partial class MainWindow : Window
                     ButtonText = "Open first time setup",
                     OnButtonClicked = () =>
                     {
-                        viewModel.NavigateTo(ViewModels.Page.FirstTimeSetup);
+                        viewModel.NavigateTo(ViewModels.Page.FirstTimeSetup, skipCache: true);
                         return false;
                     },
                     DisplayAsToast = true,

@@ -13,13 +13,18 @@
 		</Style>
 	</UserControl.Styles>
 
-	<ScrollViewer>
-		<StackPanel Margin="10" HorizontalAlignment="Center">
-			<TextBlock Text="{Binding WelcomeText}" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
-			<TextBlock Text="{x:Static resx:Resources.FIRSTTIMESETUP_IMPORTSETTINGS}" IsVisible="{Binding CanImportSettings}"/>
-			<Button Classes="controlcolored" Content="{x:Static resx:Resources.IMPORT_TITLE}" Command="{Binding ImportSettingsAsync}" IsVisible="{Binding CanImportSettings}" Margin="0,5,0,20"/>
+	<DockPanel>
 
-			<WrapPanel ItemSpacing="50" LineSpacing="10">
+
+		<DockPanel DockPanel.Dock="Bottom" Background="{DynamicResource ForegroundColor}">
+			<Button Classes="controlcolored" DockPanel.Dock="Right" Content="{x:Static resx:Resources.FIRSTTIMESETUP_CONTINUE}" Command="{Binding Continue}" Margin="10,5" HorizontalAlignment="Right"/>
+		</DockPanel>
+		<ScrollViewer>
+			<StackPanel Margin="10" HorizontalAlignment="Center">
+				<TextBlock Text="{Binding WelcomeText}" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
+				<TextBlock Text="{x:Static resx:Resources.FIRSTTIMESETUP_IMPORTSETTINGS}" IsVisible="{Binding CanImportSettings}"/>
+				<Button Classes="controlcolored" Content="{x:Static resx:Resources.IMPORT_TITLE}" Command="{Binding ImportSettingsAsync}" IsVisible="{Binding CanImportSettings}" Margin="0,5,0,20"/>
+
 				<StackPanel Spacing="5" MaxWidth="750">
 					<DockPanel HorizontalAlignment="Stretch">
 						<TextBlock DockPanel.Dock="Left" Text="{x:Static resx:Resources.SETTINGS_LANGUAGE}" VerticalAlignment="Center"/>
@@ -54,10 +59,10 @@
 					<RadioButton GroupName="Theme" Content="{x:Static resx:Resources.SETTINGS_THEME_DARK}" IsChecked="{Binding MainView.Config.PreferDarkTheme}"/>
 
 					<TextBlock Text="{x:Static resx:Resources.FIRSTTIMESETUP_MORESETTINGS}" Margin="0,10,0,0"/>
-					<Button Classes="controlcolored" Content="{x:Static resx:Resources.FIRSTTIMESETUP_CONTINUE}" Command="{Binding Continue}" Margin="0,10,0,0" HorizontalAlignment="Right"/>
 				</StackPanel>
-			</WrapPanel>
-		</StackPanel>
+			</StackPanel>
 
-	</ScrollViewer>
+
+		</ScrollViewer>
+	</DockPanel>
 </UserControl>

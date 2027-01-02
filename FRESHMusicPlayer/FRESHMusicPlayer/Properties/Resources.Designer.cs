@@ -368,7 +368,7 @@ namespace FRESHMusicPlayer.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to More settings in the settings pane (top right).
+        ///   Looks up a localized string similar to You can change these and more later in Settings.
         /// </summary>
         public static string FIRSTTIMESETUP_MORESETTINGS {
             get {
